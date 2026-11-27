@@ -1,0 +1,2908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>Shop Tk POS — Full Professional Store, Fast Food & CCTV App</title>
+  <!-- Leaflet Interactive Map for Live GPS & Delivery Tracking -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --brand: #1e3a8a;
+      --brand-2: #2563eb;
+      --brand-soft: #eff6ff;
+      --ok: #15803d;
+      --ok-soft: #f0fdf4;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --err: #b91c1c;
+      --err-soft: #fef2f2;
+      --line: #cbd5e1;
+      --line-soft: #e2e8f0;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+      --thermal-width: 80mm;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding-bottom: 72px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line-soft);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    .brand-name { font-size: 18px; font-weight: 800; color: var(--ink); }
+    .brand-tag { font-size: 12px; color: var(--muted); }
+    .mode-switch {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mode-btn {
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink);
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .mode-btn.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid #fde68a;
+      background: var(--warn-soft);
+      color: var(--warn);
+      font-size: 15px;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .sync-status-strip {
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--line-soft);
+      padding: 6px 18px;
+      font-size: 12px;
+    }
+    .sync-status-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 18px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line-soft);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      transition: transform 0.18s ease;
+    }
+
+    h2, h3, h4 { margin: 0 0 10px 0; color: var(--ink); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+    /* Step-by-Step Navigation */
+    .steps-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .step-btn {
+      background: var(--surface-soft);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: all 0.18s ease;
+    }
+    .step-btn .step-num {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--brand-2);
+    }
+    .step-btn .step-title {
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .step-btn.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+    .step-btn.active .step-num { color: #bfdbfe; }
+
+    .step-footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line-soft);
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Grid & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .tile {
+      background: var(--surface-soft);
+      border: 1px solid var(--line-soft);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .tile:hover {
+      border-color: #93c5fd;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.08);
+    }
+    .price { font-weight: 800; color: var(--ok); font-size: 16px; }
+
+    /* Badges */
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .pill-ok { background: var(--ok-soft); color: var(--ok); border: 1px solid #bbf7d0; }
+    .pill-warn { background: var(--warn-soft); color: var(--warn); border: 1px solid #fde68a; }
+    .pill-err { background: var(--err-soft); color: var(--err); border: 1px solid #fecaca; }
+    .pill-info { background: var(--brand-soft); color: var(--brand); border: 1px solid #bfdbfe; }
+
+    /* Buttons & Inputs */
+    button {
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    button:hover { background: #172554; }
+    button:active { transform: scale(0.99); }
+    button.btn-ok { background: var(--ok); }
+    button.btn-ok:hover { background: #166534; }
+    button.btn-sec {
+      background: var(--surface-soft);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    button.btn-sec:hover { background: #e2e8f0; }
+    button.btn-err { background: var(--err); }
+    button.btn-err:hover { background: #991b1b; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-soft);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--brand-2);
+      background: #fff;
+    }
+
+    /* Summary Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--line-soft);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .kpi-val { font-size: 22px; font-weight: 800; margin-top: 4px; color: var(--ink); }
+    .kpi-val.ok { color: var(--ok); }
+    .kpi-val.warn { color: var(--warn); }
+
+    /* Bill Cart & Thermal Receipt Styles */
+    .cart-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line-soft);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .qty-box { display: inline-flex; align-items: center; gap: 6px; }
+    .qty-btn { width: 28px; height: 28px; padding: 0; border-radius: 8px; }
+
+    .receipt-box {
+      background: #fff;
+      border: 1px dashed #334155;
+      border-radius: 12px;
+      padding: 14px;
+      width: 100%;
+      max-width: var(--thermal-width, 80mm);
+      margin-top: 14px;
+      color: #000;
+      font-family: "Courier New", Courier, monospace;
+    }
+    .receipt-box.paper-58mm {
+      max-width: 58mm;
+      padding: 10px;
+      font-size: 11.5px;
+    }
+    .receipt-box.paper-80mm {
+      max-width: 80mm;
+      padding: 14px;
+      font-size: 13px;
+    }
+
+    .r-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: inherit;
+      margin: 4px 0;
+    }
+    .r-sep { border-top: 1px dashed #64748b; margin: 8px 0; }
+
+    /* CCTV & Orders */
+    .item-photo {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 1px solid var(--line-soft);
+      margin-bottom: 8px;
+    }
+    .order-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--line-soft);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .ring-alert {
+      background: var(--err-soft);
+      border: 2px solid var(--err);
+      color: var(--err);
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      animation: pulseAlert 1s infinite alternate;
+    }
+    @keyframes pulseAlert {
+      from { box-shadow: 0 0 0 rgba(185, 28, 28, 0.15); }
+      to { box-shadow: 0 0 18px rgba(185, 28, 28, 0.45); }
+    }
+    .hidden { display: none !important; }
+    a.link { color: var(--brand-2); font-weight: 600; word-break: break-all; font-size: 13px; }
+
+    /* Interactive Map Box */
+    .map-container {
+      width: 100%;
+      height: 290px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #e2e8f0;
+      margin-top: 10px;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    /* A4 Tax Invoice Box */
+    .a4-invoice-box {
+      background: #fff;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 22px;
+      margin-top: 16px;
+      max-width: 780px;
+      color: #000;
+    }
+    .a4-inv-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 13px;
+    }
+    .a4-inv-table th, .a4-inv-table td {
+      border: 1px solid #334155;
+      padding: 8px 10px;
+      text-align: left;
+    }
+    .a4-inv-table th {
+      background: #f1f5f9;
+      font-weight: 800;
+    }
+
+    @page {
+      size: auto;
+      margin: 6mm;
+    }
+    body.print-target-receipt * { visibility: hidden !important; }
+    body.print-target-receipt #receiptPrintArea,
+    body.print-target-receipt #receiptPrintArea * { visibility: visible !important; }
+    body.print-target-receipt #receiptPrintArea {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: var(--thermal-width, 80mm);
+      max-width: var(--thermal-width, 80mm);
+      border: none;
+      margin: 0;
+      padding: 4mm;
+      background: #fff;
+    }
+
+    body.print-target-a4-invoice * { visibility: hidden !important; }
+    body.print-target-a4-invoice #a4InvoicePrintArea,
+    body.print-target-a4-invoice #a4InvoicePrintArea * { visibility: visible !important; }
+    body.print-target-a4-invoice #a4InvoicePrintArea {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 194mm;
+      max-width: 194mm;
+      border: none;
+      margin: 0;
+      padding: 6mm;
+      background: #fff;
+    }
+
+    .bill-history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+    .bill-history-table th, .bill-history-table td {
+      border-bottom: 1px solid var(--line-soft);
+      padding: 9px 8px;
+      text-align: left;
+    }
+    .bill-history-table th {
+      background: var(--surface-soft);
+      font-weight: 800;
+    }
+    .table-scroll { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <div class="brand-mark">ST</div>
+        <div>
+          <div class="brand-name" id="topShopName">Shop Tk</div>
+          <div class="brand-tag" id="topShopTagline">CCTV & Security • Fast Food • Other Items</div>
+        </div>
+      </div>
+      <div class="mode-switch" id="topActions">
+        <button type="button" class="icon-btn" id="soundTestTopBtn" title="Test High-Volume Alert">🔊</button>
+        <button type="button" class="mode-btn active" id="btnCustomerMode">Customer Order View</button>
+        <button type="button" class="mode-btn" id="btnOwnerMode">Owner Panel</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="sync-status-strip">
+    <div class="sync-status-inner">
+      <div>
+        <span class="pill pill-info" id="netStatusBadge">Online</span>
+        <span class="muted" id="fbSyncStatusText" style="margin-left:6px;">Firebase Sync: Ready</span>
+      </div>
+      <div class="row" style="gap:6px;">
+        <span class="pill pill-ok" id="printerStatusBadge">Printer: Browser / Manual Ready</span>
+        <span class="muted" id="pendingQueueBadge">Pending Sync: 0</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- Persistent High-Volume Order Ring Banner -->
+    <div class="ring-alert" id="globalRingBanner">
+      <div><strong>📞🔔 INCOMING ORDER RINGTONE ALERT!</strong> New online order received & automatically billed!</div>
+      <button type="button" class="btn-err" id="globalAckRingBtn">Stop Ring Alert</button>
+    </div>
+
+    <!-- CUSTOMER ORDERING & LIVE TRACKING VIEW -->
+    <div id="customerSection">
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+          <div>
+            <h2 id="custShopHeading">Shop Tk</h2>
+            <div class="muted" id="custShopSub">Support / Phone: Not set yet • GSTIN: <strong>Not set</strong></div>
+            <div class="muted" id="custShopAddressLine">Address: Store Address Not Set</div>
+          </div>
+          <div class="row">
+            <select id="custCategoryFilter" style="width:auto; margin:0;">
+              <option value="All">All Categories</option>
+              <option value="CCTV & Security">📹 CCTV & Security</option>
+              <option value="Fast Food">🍔 Fast Food</option>
+              <option value="Other Items">📦 Other Items</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;">
+          <h4>Live Order & Delivery Tracker</h4>
+          <div class="row">
+            <input id="custTrackInput" type="text" placeholder="Enter Order ID (ord_...) or Phone Number" style="flex:1; min-width:220px; margin-bottom:0;" />
+            <button type="button" id="custTrackBtn">Track Order</button>
+            <button type="button" class="btn-sec" id="custTrackLatestBtn">Latest Order</button>
+          </div>
+          <div id="custTrackResult" class="tile" style="margin-top:10px;">
+            <span class="muted">Enter Order ID or Phone Number to check status, prep time & live map.</span>
+          </div>
+          <div id="customerLiveMap" class="map-container"></div>
+          <div class="muted" id="customerMapCaption" style="margin-top:6px;">Live map shows customer pin and active delivery pin when available.</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>1. Browse Catalog (CCTV & Security • Fast Food • Other Items)</h3>
+        <p class="muted">Select a product below to place an online order. Online orders automatically generate an invoice and prepare a thermal receipt.</p>
+        <div id="custCatalogGrid"></div>
+      </div>
+
+      <div class="panel">
+        <h3>2. Place Online Order</h3>
+        <p class="muted">Selected Product: <strong id="custSelectedItemLabel">None</strong></p>
+
+        <div class="grid-3">
+          <div>
+            <label for="orderCustName">Your Name *</label>
+            <input id="orderCustName" type="text" placeholder="Full name" />
+          </div>
+          <div>
+            <label for="orderCustPhone">Phone Number *</label>
+            <input id="orderCustPhone" type="tel" placeholder="Mobile / WhatsApp" />
+          </div>
+          <div>
+            <label for="orderQty">Quantity *</label>
+            <input id="orderQty" type="number" min="1" value="1" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="orderFulfillmentType">Order Type *</label>
+            <select id="orderFulfillmentType">
+              <option value="Home Delivery">Home Delivery</option>
+              <option value="Pickup at Shop">Pickup at Shop</option>
+            </select>
+          </div>
+          <div>
+            <label for="orderPaymentMode">Payment Mode *</label>
+            <select id="orderPaymentMode">
+              <option value="Cash on Delivery">Cash on Delivery (Unpaid until confirmed)</option>
+              <option value="UPI">UPI (Unpaid until payment verified)</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="orderCustAddress">Delivery Address / Landmark (or "Store Pickup") *</label>
+        <textarea id="orderCustAddress" rows="2" placeholder="House/room, street, landmark, city..."></textarea>
+
+        <div class="row" style="margin-bottom:10px;">
+          <button type="button" class="btn-sec" id="orderGetGpsBtn">📍 Detect My GPS Location</button>
+          <button type="button" class="btn-sec" id="orderClearGpsBtn">Clear GPS</button>
+          <span class="muted" id="custGpsFeedback">HTTPS required for browser GPS; manual address always supported.</span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="orderGpsLink">Google Maps Pin Link</label>
+            <input id="orderGpsLink" type="text" placeholder="Auto-filled from GPS or paste Google Maps URL" />
+          </div>
+          <div>
+            <label for="orderManualCoords">Coordinates (Lat, Lng — Optional)</label>
+            <input id="orderManualCoords" type="text" placeholder="e.g. 12.9716, 77.5946" />
+          </div>
+        </div>
+
+        <button type="button" class="btn-ok" id="submitCustomerOrderBtn">Confirm Order & Generate Bill</button>
+        <div class="muted" id="orderConfirmMsg" style="margin-top:8px;"></div>
+      </div>
+    </div>
+
+    <!-- OWNER PIN LOGIN -->
+    <div class="panel hidden" id="ownerPinPanel">
+      <h3>Owner Login (Multi-Device Session)</h3>
+      <p class="muted">Enter your Owner PIN to access Billing, Online Orders, Catalog, Sales/Invoices, Printer, GPS Tracking, and Security Settings.</p>
+      <label for="pinInput">Owner PIN</label>
+      <input id="pinInput" type="password" placeholder="Enter Owner PIN" />
+      <div class="row">
+        <button type="button" id="unlockOwnerBtn">Login to Owner Panel</button>
+        <button type="button" class="btn-sec" id="cancelPinBtn">Back to Customer View</button>
+      </div>
+      <div class="muted" id="pinErrorMsg" style="color:var(--err); margin-top:8px;"></div>
+    </div>
+
+    <!-- OWNER STEP-BY-STEP PANEL -->
+    <div id="ownerSection" class="hidden">
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+          <div>
+            <h3 style="margin-bottom:2px;">Owner Control Center</h3>
+            <div class="muted">Manage counter billing, online orders & live GPS delivery, products, invoices, thermal printer, and security.</div>
+          </div>
+          <div class="row">
+            <button type="button" class="btn-sec" id="ownerTestAlertBtn">Test Ringtone</button>
+            <button type="button" class="btn-sec" id="ownerLockBtn">Lock Panel</button>
+          </div>
+        </div>
+
+        <div class="steps-strip">
+          <button type="button" class="step-btn active" id="stepBtn1" onclick="goToStep(1)">
+            <span class="step-num">Step 1</span>
+            <span class="step-title">Billing & POS</span>
+          </button>
+          <button type="button" class="step-btn" id="stepBtn2" onclick="goToStep(2)">
+            <span class="step-num">Step 2</span>
+            <span class="step-title">Online Orders & GPS</span>
+          </button>
+          <button type="button" class="step-btn" id="stepBtn3" onclick="goToStep(3)">
+            <span class="step-num">Step 3</span>
+            <span class="step-title">Products & Categories</span>
+          </button>
+          <button type="button" class="step-btn" id="stepBtn4" onclick="goToStep(4)">
+            <span class="step-num">Step 4</span>
+            <span class="step-title">Sales & Invoices</span>
+          </button>
+          <button type="button" class="step-btn" id="stepBtn5" onclick="goToStep(5)">
+            <span class="step-num">Step 5</span>
+            <span class="step-title">Settings, Printer & PIN</span>
+          </button>
+        </div>
+
+        <div class="step-footer-nav">
+          <button type="button" class="btn-sec" id="prevStepBtn">← Previous Step</button>
+          <span class="muted" id="currentStepIndicator">Step 1 of 5: Billing & POS</span>
+          <button type="button" id="nextStepBtn">Next Step →</button>
+        </div>
+      </div>
+
+      <!-- STEP 1: MANUAL POS BILLING & THERMAL / A4 PRINT -->
+      <div id="stepPane1" class="panel">
+        <h3>Step 1: Counter Billing & POS</h3>
+        <p class="muted">Add items from <strong>CCTV & Security</strong>, <strong>Fast Food</strong>, or <strong>Other Items</strong>, apply discount & GST, and print on Thermal Receipt or A4 Invoice.</p>
+
+        <div class="grid-3">
+          <div>
+            <label for="posCustName">Customer Name</label>
+            <input id="posCustName" type="text" placeholder="Walk-in Customer" />
+          </div>
+          <div>
+            <label for="posCustPhone">Phone Number</label>
+            <input id="posCustPhone" type="tel" placeholder="Optional" />
+          </div>
+          <div>
+            <label for="posPayMode">Payment Method</label>
+            <select id="posPayMode">
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Card">Card</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="posDiscountInput">Discount Amount (₹)</label>
+            <input id="posDiscountInput" type="number" min="0" step="0.01" value="0" />
+          </div>
+          <div>
+            <label for="posDeliveryChargeInput">Delivery / Service Charge (₹)</label>
+            <input id="posDeliveryChargeInput" type="number" min="0" step="0.01" value="0" />
+          </div>
+        </div>
+
+        <label style="margin-bottom:8px;">Select Products to Add to Bill</label>
+        <div id="posCatalogGrid" style="margin-bottom:14px;"></div>
+
+        <h4>Current Bill Cart</h4>
+        <div id="posCartItems"><div class="muted">No items added yet.</div></div>
+
+        <div class="row" style="margin-top:12px;">
+          <button type="button" class="btn-ok" id="generateBillAndPrintBtn">Generate Bill & Print</button>
+          <button type="button" id="printA4InvoiceBtn">🖨️ Print A4 Invoice</button>
+          <button type="button" class="btn-sec" id="printSmallReceiptBtn">🧾 Print Thermal Receipt</button>
+          <button type="button" class="btn-sec" id="clearPosCartBtn">Clear Cart</button>
+        </div>
+
+        <!-- Thermal Receipt Preview & Print Area (58mm / 80mm) -->
+        <div class="receipt-box paper-80mm" id="receiptPrintArea">
+          <div style="text-align:center;">
+            <div style="font-size:16px; font-weight:800;" id="recShopName">Shop Tk</div>
+            <div style="font-size:11px;" id="recShopAddress"></div>
+            <div style="font-size:11px;" id="recShopMeta">Counter / Order Bill</div>
+            <div style="font-size:11px;" id="recGstNoLine"></div>
+          </div>
+          <div class="r-sep"></div>
+          <div class="r-line"><span>Bill / Inv:</span><strong id="recBillNo">—</strong></div>
+          <div class="r-line"><span>Order ID:</span><span id="recOrderRef">—</span></div>
+          <div class="r-line"><span>Date/Time:</span><span id="recDateTime">—</span></div>
+          <div class="r-line"><span>Customer:</span><span id="recCustLabel">Walk-in Customer</span></div>
+          <div class="r-line"><span>Phone:</span><span id="recPhoneLabel">—</span></div>
+          <div class="r-line"><span>Pay / Status:</span><span id="recPayStatusLabel">Cash • Paid</span></div>
+          <div class="r-sep"></div>
+          <div id="recItemsList"><div class="muted">No items in receipt.</div></div>
+          <div class="r-sep"></div>
+          <div class="r-line"><span>Subtotal:</span><strong id="recSubtotal">₹0.00</strong></div>
+          <div class="r-line"><span>Discount:</span><strong id="recDiscount">-₹0.00</strong></div>
+          <div class="r-line"><span>Delivery/Chg:</span><strong id="recDelivery">₹0.00</strong></div>
+          <div class="r-line"><span>GST Total:</span><strong id="recGstAmount">₹0.00</strong></div>
+          <div class="r-line" style="font-size:15px; font-weight:800;">
+            <span>PAYABLE:</span>
+            <span id="recGrandTotal">₹0.00</span>
+          </div>
+          <div class="r-sep"></div>
+          <div style="text-align:center; font-size:11px;">Thank you! Visit again.</div>
+        </div>
+
+        <!-- A4 Tax Invoice Box -->
+        <div class="a4-invoice-box" id="a4InvoicePrintArea">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #0f172a; padding-bottom:10px;">
+            <div>
+              <div style="font-size:21px; font-weight:800;" id="a4InvShopName">Shop Tk</div>
+              <div class="muted" id="a4InvShopAddress"></div>
+              <div class="muted" id="a4InvShopMeta">Tax Invoice</div>
+              <div style="font-size:13px; font-weight:700;" id="a4InvGstNo"></div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:16px; font-weight:800; letter-spacing:0.5px;">TAX INVOICE (A4)</div>
+              <div style="font-size:13px;">Invoice No: <strong id="a4InvBillNo">—</strong></div>
+              <div style="font-size:13px;">Order Ref: <span id="a4InvOrderRef">—</span></div>
+              <div style="font-size:13px;">Date: <span id="a4InvDateTime">—</span></div>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; margin:10px 0; font-size:13px; flex-wrap:wrap; gap:10px;">
+            <div>
+              <strong>Bill To:</strong> <span id="a4InvCustLabel">Walk-in Customer</span>
+              <div class="muted" id="a4InvAddrLabel"></div>
+            </div>
+            <div>
+              <strong>Payment:</strong> <span id="a4InvPayLabel">Cash</span>
+            </div>
+          </div>
+
+          <table class="a4-inv-table">
+            <thead>
+              <tr>
+                <th style="width:40px;">#</th>
+                <th>Item Description</th>
+                <th>Category</th>
+                <th style="width:60px;">Qty</th>
+                <th style="width:90px;">Rate (₹)</th>
+                <th style="width:75px;">GST %</th>
+                <th style="width:90px;">GST (₹)</th>
+                <th style="width:105px;">Total (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="a4InvItemsBody">
+              <tr><td colspan="8" style="text-align:center; color:#64748b;">No items added yet.</td></tr>
+            </tbody>
+          </table>
+
+          <div style="display:flex; justify-content:flex-end; margin-top:10px;">
+            <div style="width:290px; font-size:14px;">
+              <div class="r-line"><span>Subtotal:</span><strong id="a4InvSubtotal">₹0.00</strong></div>
+              <div class="r-line"><span>Discount:</span><strong id="a4InvDiscount">-₹0.00</strong></div>
+              <div class="r-line"><span>Delivery Charge:</span><strong id="a4InvDelivery">₹0.00</strong></div>
+              <div class="r-line"><span>Total GST:</span><strong id="a4InvGstAmount">₹0.00</strong></div>
+              <div class="r-sep"></div>
+              <div class="r-line" style="font-size:17px; font-weight:800;">
+                <span>Grand Total:</span>
+                <span id="a4InvGrandTotal">₹0.00</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; margin-top:34px; padding-top:10px; border-top:1px solid #cbd5e1; font-size:12px;">
+            <span>Customer Signature</span>
+            <span>Authorized Signatory (<span id="a4InvSignShop">Shop Tk</span>)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: ONLINE ORDERS & LIVE GPS DELIVERY TRACKING -->
+      <div id="stepPane2" class="panel hidden">
+        <h3>Step 2: Online Orders & Live GPS Delivery Tracking</h3>
+        <p class="muted">Every online order is automatically saved, billed, and synced. Track active deliveries on the live map and update order/payment statuses.</p>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">Online Orders</div>
+            <div class="kpi-val" id="kpiOnlineCount">0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Active / Pending Orders</div>
+            <div class="kpi-val warn" id="kpiNotReadyCount">0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Invoices Generated</div>
+            <div class="kpi-val" id="kpiStoreBillsCount">0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Combined Revenue</div>
+            <div class="kpi-val ok" id="kpiCombinedRevenue">₹0.00</div>
+          </div>
+        </div>
+
+        <div class="tile" style="margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <strong>Live Delivery Map & Rider GPS Tracking</strong>
+              <div class="muted" id="ownerGpsStatusText">GPS tracking idle. Start live rider tracking for active deliveries.</div>
+            </div>
+            <div class="row">
+              <button type="button" class="btn-ok" id="startLiveRiderGpsBtn">🛰️ Start Live Rider GPS</button>
+              <button type="button" class="btn-sec" id="stopLiveRiderGpsBtn">Stop GPS</button>
+              <button type="button" class="btn-sec" id="refreshOwnerMapBtn">Center Map</button>
+            </div>
+          </div>
+          <div id="ownerLiveMap" class="map-container"></div>
+        </div>
+
+        <div class="row" style="margin-bottom:12px;">
+          <label class="muted" style="margin:0;">Filter Status:</label>
+          <select id="onlineFilterSelect" style="width:auto; margin:0;">
+            <option value="All">All</option>
+            <option value="Pending">Pending</option>
+            <option value="Accepted">Accepted</option>
+            <option value="Preparing">Preparing</option>
+            <option value="Ready">Ready</option>
+            <option value="Out for Delivery">Out for Delivery</option>
+            <option value="Delivered">Delivered</option>
+          </select>
+        </div>
+        <div id="ownerOnlineOrdersList"></div>
+      </div>
+
+      <!-- STEP 3: PRODUCT & CATEGORY MANAGEMENT -->
+      <div id="stepPane3" class="panel hidden">
+        <h3>Step 3: Product & Category Management</h3>
+        <p class="muted">Add, edit, or delete products across <strong>CCTV & Security</strong>, <strong>Fast Food</strong>, and <strong>Other Items</strong>. Photos persist across page refreshes.</p>
+
+        <div class="grid-3">
+          <div>
+            <label for="newCatType">Category</label>
+            <select id="newCatType">
+              <option value="CCTV & Security">📹 CCTV & Security</option>
+              <option value="Fast Food">🍔 Fast Food</option>
+              <option value="Other Items">📦 Other Items</option>
+            </select>
+          </div>
+          <div>
+            <label for="newProdName">Product Name *</label>
+            <input id="newProdName" type="text" placeholder="e.g. 4K Bullet CCTV / Classic Cold Coffee" />
+          </div>
+          <div>
+            <label for="newProdPrice">Base Price (₹) *</label>
+            <input id="newProdPrice" type="number" step="0.01" min="0" placeholder="e.g. 1450" />
+          </div>
+        </div>
+
+        <label for="newProdDesc">Product Description</label>
+        <input id="newProdDesc" type="text" placeholder="Short description (specs, features, or taste notes)" />
+
+        <div class="grid-2">
+          <div>
+            <label for="newProdPhotoFile">Upload Product Photo (Phone / Computer)</label>
+            <input id="newProdPhotoFile" type="file" accept="image/*" />
+          </div>
+          <div>
+            <label for="newProdPhotoUrl">Or Image URL / Sample Photo</label>
+            <div class="row" style="gap:6px;">
+              <input id="newProdPhotoUrl" type="text" placeholder="Paste image URL or click Sample" style="flex:1; margin-bottom:0;" />
+              <button type="button" class="btn-sec" id="fillItemSamplePhotoBtn">Sample Photo</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn-ok" id="addCatalogItemBtn">Add Product</button>
+
+        <!-- Edit Product Modal / Box -->
+        <div class="tile hidden" id="editProductBox" style="margin-top:16px; border-color:var(--brand-2); background:#fff;">
+          <h4>Edit Product</h4>
+          <input type="hidden" id="editProdId" />
+          <div class="grid-3">
+            <div>
+              <label for="editProdCat">Category</label>
+              <select id="editProdCat">
+                <option value="CCTV & Security">📹 CCTV & Security</option>
+                <option value="Fast Food">🍔 Fast Food</option>
+                <option value="Other Items">📦 Other Items</option>
+              </select>
+            </div>
+            <div>
+              <label for="editProdName">Product Name</label>
+              <input id="editProdName" type="text" />
+            </div>
+            <div>
+              <label for="editProdPrice">Price (₹)</label>
+              <input id="editProdPrice" type="number" step="0.01" min="0" />
+            </div>
+          </div>
+          <label for="editProdDesc">Description</label>
+          <input id="editProdDesc" type="text" />
+          <div class="grid-2">
+            <div>
+              <label for="editProdPhotoFile">Replace Photo File</label>
+              <input id="editProdPhotoFile" type="file" accept="image/*" />
+            </div>
+            <div>
+              <label for="editProdPhotoUrl">Photo URL / Data</label>
+              <input id="editProdPhotoUrl" type="text" />
+            </div>
+          </div>
+          <div class="row">
+            <button type="button" class="btn-ok" id="saveEditedProductBtn">Save Changes</button>
+            <button type="button" class="btn-sec" id="cancelEditProductBtn">Cancel</button>
+          </div>
+        </div>
+
+        <div id="ownerCatalogList" style="margin-top:18px;"></div>
+      </div>
+
+      <!-- STEP 4: SALES & INVOICES -->
+      <div id="stepPane4" class="panel hidden">
+        <h3>Step 4: Sales Summary & Generated Invoices</h3>
+        <p class="muted">View, print, or download all automatically billed online orders and counter invoices.</p>
+
+        <div class="row" style="margin-bottom:12px;">
+          <button type="button" class="btn-sec" id="exportInvoicesJsonBtn">⬇️ Download Invoices JSON</button>
+          <button type="button" class="btn-sec" id="exportInvoicesCsvBtn">⬇️ Download Invoices CSV</button>
+        </div>
+
+        <div class="table-scroll">
+          <table class="bill-history-table">
+            <thead>
+              <tr>
+                <th>Invoice No</th>
+                <th>Source / Order</th>
+                <th>Customer</th>
+                <th>Date & Time</th>
+                <th>Payment</th>
+                <th>Total (₹)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="invoicesTableBody">
+              <tr><td colspan="7" class="muted">No invoices generated yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- STEP 5: BUSINESS SETTINGS, THERMAL PRINTER, QR & PIN CHANGE -->
+      <div id="stepPane5" class="panel hidden">
+        <h3>Step 5: Business Settings, Thermal Printer, QR & PIN Security</h3>
+        <p class="muted">Configure shop details, GST rates, 58mm/80mm thermal printer settings, Firebase sync, QR code, and Owner PIN.</p>
+
+        <div class="grid-2">
+          <div>
+            <label for="cfgShopName">Shop Name</label>
+            <input id="cfgShopName" type="text" placeholder="Shop Tk" />
+
+            <label for="cfgShopAddress">Shop Address</label>
+            <input id="cfgShopAddress" type="text" placeholder="Premtala, Silchar, Assam" />
+
+            <label for="cfgGstNumber">GSTIN / GST Number</label>
+            <input id="cfgGstNumber" type="text" placeholder="e.g. 18ABCDE1234F1Z5" />
+
+            <label for="cfgCctvGst">CCTV & Security GST (%)</label>
+            <input id="cfgCctvGst" type="number" step="0.1" placeholder="18" />
+
+            <label for="cfgFastFoodGst">Fast Food GST (%)</label>
+            <input id="cfgFastFoodGst" type="number" step="0.1" placeholder="5" />
+
+            <label for="cfgOtherGst">Other Items GST (%)</label>
+            <input id="cfgOtherGst" type="number" step="0.1" placeholder="0" />
+          </div>
+
+          <div>
+            <label for="cfgShopPhone">Shop Phone / WhatsApp</label>
+            <input id="cfgShopPhone" type="text" placeholder="e.g. 9876543210" />
+
+            <label for="cfgShopUpi">Shop UPI ID</label>
+            <input id="cfgShopUpi" type="text" placeholder="e.g. shop@upi" />
+
+            <label for="cfgFirebaseUrl">Firebase Realtime DB URL</label>
+            <input id="cfgFirebaseUrl" type="text" placeholder="https://....firebasedatabase.app" />
+
+            <label for="cfgPaperSize">Thermal Receipt Paper Width</label>
+            <select id="cfgPaperSize">
+              <option value="80mm">80mm Thermal Receipt</option>
+              <option value="58mm">58mm Thermal Receipt</option>
+            </select>
+
+            <label for="cfgPrinterConn">Printer Connection Mode</label>
+            <select id="cfgPrinterConn">
+              <option value="Browser / Print Bridge">Browser Print / Local Print Bridge (Fallback Ready)</option>
+              <option value="USB">USB Thermal Printer</option>
+              <option value="Bluetooth">Bluetooth Thermal Printer</option>
+              <option value="LAN">LAN / Network Thermal Printer</option>
+            </select>
+
+            <label for="cfgPrinterBridgeUrl">Local Print Bridge / LAN Endpoint (Optional)</label>
+            <input id="cfgPrinterBridgeUrl" type="text" placeholder="e.g. http://127.0.0.1:9100/print or http://192.168.1.50:9100" />
+          </div>
+        </div>
+
+        <div class="row">
+          <button type="button" class="btn-ok" id="saveAllConfigBtn">Save Business & Printer Settings</button>
+          <button type="button" class="btn-sec" id="testThermalPrintBtn">🧾 Test Thermal Print</button>
+          <button type="button" class="btn-sec" id="connectDirectPrinterBtn">🔌 Check Direct Printer</button>
+        </div>
+        <div class="muted" id="cfgSaveFeedback" style="margin-top:8px;"></div>
+
+        <div class="r-sep"></div>
+        <h4>Change Owner PIN (Secure Update)</h4>
+        <div class="grid-3">
+          <div>
+            <label for="curPinChange">Current PIN</label>
+            <input id="curPinChange" type="password" placeholder="Enter current PIN" />
+          </div>
+          <div>
+            <label for="newPinChange">New PIN (min 4 chars)</label>
+            <input id="newPinChange" type="password" placeholder="Enter new PIN" />
+          </div>
+          <div>
+            <label for="confirmPinChange">Confirm New PIN</label>
+            <input id="confirmPinChange" type="password" placeholder="Re-enter new PIN" />
+          </div>
+        </div>
+        <button type="button" id="changePinBtn">Update Owner PIN</button>
+        <div class="muted" id="pinChangeFeedback" style="margin-top:8px;"></div>
+
+        <div class="r-sep"></div>
+        <h4>Customer Ordering QR Code & Link</h4>
+        <div class="row">
+          <input id="shareCustomerLinkBox" type="text" readonly style="flex:1; min-width:220px; margin-bottom:0;" />
+          <button type="button" class="btn-sec" id="copyCustomerUrlBtn">Copy Link</button>
+        </div>
+        <div style="margin-top:12px;">
+          <img id="customerQrImage" alt="Customer QR" style="width:170px; height:170px; border-radius:8px; border:1px solid var(--line-soft);" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_FB = "https://my-shop-65d1b-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const ALLOWED_CATEGORIES = ["CCTV & Security", "Fast Food", "Other Items"];
+
+    function normalizeCategory(cat) {
+      if (cat === "CCTV Camera" || cat === "Power & Accessories" || cat === "CCTV & Security") {
+        return "CCTV & Security";
+      }
+      if (cat === "Fast Food") {
+        return "Fast Food";
+      }
+      return "Other Items";
+    }
+
+    function makeItemSamplePhoto(label, accent = "#2563eb") {
+      const safeLabel = String(label || "Item").replace(/[<>&"]/g, "");
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="200" viewBox="0 0 360 200">
+        <rect width="360" height="200" fill="#0f172a"/>
+        <rect x="10" y="10" width="340" height="180" rx="12" fill="#1e293b" stroke="${accent}" stroke-width="2"/>
+        <text x="180" y="92" fill="#f8fafc" font-family="sans-serif" font-size="16" font-weight="bold" text-anchor="middle">${safeLabel}</text>
+        <text x="180" y="120" fill="#94a3b8" font-family="sans-serif" font-size="12" text-anchor="middle">Shop Tk Catalog</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    function loadSanitizedCatalog() {
+      const raw = JSON.parse(localStorage.getItem("st_catalog") || "null");
+      if (!Array.isArray(raw) || raw.length === 0) {
+        return [
+          {
+            id: "cctv_1",
+            category: "CCTV & Security",
+            name: "HD Dome Camera",
+            price: 1450,
+            description: "1080p IR Night Vision indoor security dome camera",
+            outOfStock: false,
+            photo: makeItemSamplePhoto("HD Dome Camera", "#1e3a8a")
+          },
+          {
+            id: "cctv_2",
+            category: "CCTV & Security",
+            name: "4-Ch DVR + 12V SMPS Kit",
+            price: 3850,
+            description: "4-channel recorder with regulated power supply",
+            outOfStock: false,
+            photo: makeItemSamplePhoto("4-Ch DVR Kit", "#1d4ed8")
+          },
+          {
+            id: "ff_1",
+            category: "Fast Food",
+            name: "Classic Cold Coffee",
+            price: 90,
+            description: "Chilled cafe-style blended cold coffee",
+            outOfStock: false,
+            photo: makeItemSamplePhoto("Classic Cold Coffee", "#15803d")
+          },
+          {
+            id: "oth_1",
+            category: "Other Items",
+            name: "Shop Tk General Pack",
+            price: 250,
+            description: "Everyday store item",
+            outOfStock: false,
+            photo: makeItemSamplePhoto("General Store Item", "#475569")
+          }
+        ];
+      }
+      return raw.map(item => ({
+        id: item.id || ("cat_" + Math.random().toString(36).slice(2, 8)),
+        category: normalizeCategory(item.category),
+        name: item.name || "Product",
+        price: Number(item.price) || 0,
+        description: item.description || "",
+        outOfStock: Boolean(item.outOfStock),
+        photo: item.photo || makeItemSamplePhoto(item.name || "Product")
+      }));
+    }
+
+    let db = {
+      shopName: localStorage.getItem("st_shop_name") || "Shop Tk",
+      shopAddress: localStorage.getItem("st_shop_addr") || "",
+      gstNumber: localStorage.getItem("st_gst_no") || "",
+      cctvGst: Number(localStorage.getItem("st_cctv_gst") ?? 18),
+      fastFoodGst: Number(localStorage.getItem("st_ff_gst") ?? 5),
+      otherGst: Number(localStorage.getItem("st_oth_gst") ?? 0),
+      shopPhone: localStorage.getItem("st_phone") || "",
+      shopUpi: localStorage.getItem("st_upi") || "",
+      fbUrl: localStorage.getItem("st_fb_url") || DEFAULT_FB,
+      pin: localStorage.getItem("st_pin") || "1234",
+      paperSize: localStorage.getItem("st_paper_size") || "80mm",
+      printerConn: localStorage.getItem("st_printer_conn") || "Browser / Print Bridge",
+      printerBridgeUrl: localStorage.getItem("st_printer_bridge") || "",
+      catalog: loadSanitizedCatalog(),
+      onlineOrders: JSON.parse(localStorage.getItem("st_online_orders") || "[]"),
+      storeBills: JSON.parse(localStorage.getItem("st_store_bills") || "[]"),
+      pendingSyncQueue: JSON.parse(localStorage.getItem("st_pending_sync") || "[]"),
+      printedOrderIds: JSON.parse(localStorage.getItem("st_printed_orders") || "[]")
+    };
+
+    db.onlineOrders = db.onlineOrders.map(o => ({ ...o, category: normalizeCategory(o.category) }));
+
+    let selectedCatalogId = (db.catalog.find(x => !x.outOfStock) || {}).id || null;
+    let activeStep = 1;
+    let posCart = [];
+    let ringTimer = null;
+    let audioContext = null;
+    let knownOrderIds = new Set(db.onlineOrders.map(o => o.id));
+    let printedOrderSet = new Set(db.printedOrderIds);
+    let riderWatchId = null;
+    let currentRiderCoords = null;
+    let customerMap = null;
+    let customerMapLayers = [];
+    let ownerMap = null;
+    let ownerMapLayers = [];
+
+    const totalSteps = 5;
+    const stepLabels = {
+      1: "Step 1 of 5: Billing & POS",
+      2: "Step 2 of 5: Online Orders & Live GPS",
+      3: "Step 3 of 5: Products & Categories",
+      4: "Step 4 of 5: Sales & Invoices",
+      5: "Step 5 of 5: Settings, Printer & PIN"
+    };
+
+    function cleanUrl(u) {
+      return (u || "").trim().replace(/\/+$/, "");
+    }
+
+    function saveState() {
+      localStorage.setItem("st_shop_name", db.shopName);
+      localStorage.setItem("st_shop_addr", db.shopAddress);
+      localStorage.setItem("st_gst_no", db.gstNumber);
+      localStorage.setItem("st_cctv_gst", String(db.cctvGst));
+      localStorage.setItem("st_ff_gst", String(db.fastFoodGst));
+      localStorage.setItem("st_oth_gst", String(db.otherGst));
+      localStorage.setItem("st_phone", db.shopPhone);
+      localStorage.setItem("st_upi", db.shopUpi);
+      localStorage.setItem("st_fb_url", db.fbUrl);
+      localStorage.setItem("st_pin", db.pin);
+      localStorage.setItem("st_paper_size", db.paperSize);
+      localStorage.setItem("st_printer_conn", db.printerConn);
+      localStorage.setItem("st_printer_bridge", db.printerBridgeUrl);
+      localStorage.setItem("st_catalog", JSON.stringify(db.catalog));
+      localStorage.setItem("st_online_orders", JSON.stringify(db.onlineOrders));
+      localStorage.setItem("st_store_bills", JSON.stringify(db.storeBills));
+      localStorage.setItem("st_pending_sync", JSON.stringify(db.pendingSyncQueue));
+      localStorage.setItem("st_printed_orders", JSON.stringify(Array.from(printedOrderSet)));
+      updateSyncBadges();
+    }
+
+    function updateSyncBadges() {
+      const online = navigator.onLine;
+      const netBadge = document.getElementById("netStatusBadge");
+      netBadge.textContent = online ? "Online" : "Offline";
+      netBadge.className = online ? "pill pill-ok" : "pill pill-warn";
+      document.getElementById("pendingQueueBadge").textContent = `Pending Sync: ${db.pendingSyncQueue.length}`;
+      document.getElementById("printerStatusBadge").textContent =
+        `Printer: ${db.printerConn} (${db.paperSize})`;
+    }
+
+    function enqueuePendingSync(path, payload) {
+      db.pendingSyncQueue.push({ path, payload, ts: Date.now() });
+      saveState();
+    }
+
+    async function fbPut(path, payload) {
+      const base = cleanUrl(db.fbUrl);
+      if (!base) {
+        document.getElementById("fbSyncStatusText").textContent = "Firebase Sync: Local Only (No DB URL)";
+        return false;
+      }
+      if (!navigator.onLine) {
+        enqueuePendingSync(path, payload);
+        document.getElementById("fbSyncStatusText").textContent = "Firebase Sync: Queued Offline";
+        return false;
+      }
+      try {
+        const res = await fetch(`${base}/${path}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          document.getElementById("fbSyncStatusText").textContent = "Firebase Sync: Connected & Synced";
+          return true;
+        }
+        enqueuePendingSync(path, payload);
+        document.getElementById("fbSyncStatusText").textContent = "Firebase Sync: Error (Queued)";
+        return false;
+      } catch (e) {
+        enqueuePendingSync(path, payload);
+        document.getElementById("fbSyncStatusText").textContent = "Firebase Sync: Connection Issue (Queued)";
+        return false;
+      }
+    }
+
+    async function flushPendingSyncQueue() {
+      const base = cleanUrl(db.fbUrl);
+      if (!base || !navigator.onLine || !db.pendingSyncQueue.length) return;
+      const remaining = [];
+      for (const item of db.pendingSyncQueue) {
+        try {
+          const res = await fetch(`${base}/${item.path}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(item.payload)
+          });
+          if (!res.ok) remaining.push(item);
+        } catch (e) {
+          remaining.push(item);
+        }
+      }
+      db.pendingSyncQueue = remaining;
+      saveState();
+    }
+
+    async function fbPullAll() {
+      updateSyncBadges();
+      const base = cleanUrl(db.fbUrl);
+      if (!base) return;
+      await flushPendingSyncQueue();
+      if (!navigator.onLine) return;
+
+      try {
+        const [catRes, ordRes, billRes, cfgRes] = await Promise.all([
+          fetch(`${base}/catalog.json`),
+          fetch(`${base}/onlineOrders.json`),
+          fetch(`${base}/storeBills.json`),
+          fetch(`${base}/config.json`)
+        ]);
+
+        if (catRes.ok) {
+          const catData = await catRes.json();
+          if (Array.isArray(catData) && catData.length) {
+            db.catalog = catData.map(item => ({
+              ...item,
+              category: normalizeCategory(item.category),
+              photo: item.photo || makeItemSamplePhoto(item.name || "Product")
+            }));
+          }
+        }
+
+        if (ordRes.ok) {
+          const ordData = await ordRes.json();
+          if (ordData && typeof ordData === "object") {
+            const list = Object.values(ordData)
+              .map(o => ({ ...o, category: normalizeCategory(o.category) }))
+              .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            const newOrders = list.filter(o => o.id && !knownOrderIds.has(o.id));
+            db.onlineOrders = list;
+            knownOrderIds = new Set(list.map(o => o.id));
+            if (newOrders.length > 0) {
+              startRing();
+              for (const nOrd of newOrders) {
+                await ensureAutomaticOrderBillAndThermalPrint(nOrd);
+              }
+            }
+          }
+        }
+
+        if (billRes.ok) {
+          const billData = await billRes.json();
+          if (billData && typeof billData === "object") {
+            const remoteBills = Object.values(billData).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            if (remoteBills.length) {
+              const byId = new Map();
+              remoteBills.forEach(b => byId.set(b.id, b));
+              db.storeBills.forEach(b => { if (!byId.has(b.id)) byId.set(b.id, b); });
+              db.storeBills = Array.from(byId.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            }
+          }
+        }
+
+        if (cfgRes.ok) {
+          const cfgData = await cfgRes.json();
+          if (cfgData && typeof cfgData === "object") {
+            if (cfgData.shopName) db.shopName = cfgData.shopName;
+            if (cfgData.shopAddress !== undefined) db.shopAddress = cfgData.shopAddress;
+            if (cfgData.gstNumber !== undefined) db.gstNumber = cfgData.gstNumber;
+            if (cfgData.cctvGst !== undefined) db.cctvGst = Number(cfgData.cctvGst);
+            if (cfgData.fastFoodGst !== undefined) db.fastFoodGst = Number(cfgData.fastFoodGst);
+            if (cfgData.otherGst !== undefined) db.otherGst = Number(cfgData.otherGst);
+            if (cfgData.shopPhone !== undefined) db.shopPhone = cfgData.shopPhone;
+            if (cfgData.shopUpi !== undefined) db.shopUpi = cfgData.shopUpi;
+          }
+        }
+
+        document.getElementById("fbSyncStatusText").textContent = "Firebase Sync: Live";
+        saveState();
+        refreshAllUi();
+      } catch (e) {
+        document.getElementById("fbSyncStatusText").textContent = "Firebase Sync: Retrying...";
+      }
+    }
+
+    function getGstRateForCategory(category) {
+      const norm = normalizeCategory(category);
+      if (norm === "CCTV & Security") return Number(db.cctvGst) || 0;
+      if (norm === "Fast Food") return Number(db.fastFoodGst) || 0;
+      return Number(db.otherGst) || 0;
+    }
+
+    function getCategorySymbol(category) {
+      const norm = normalizeCategory(category);
+      if (norm === "CCTV & Security") return "📹";
+      if (norm === "Fast Food") return "🍔";
+      return "📦";
+    }
+
+    function applyPaperWidthClass() {
+      const recEl = document.getElementById("receiptPrintArea");
+      const mm = db.paperSize === "58mm" ? "58mm" : "80mm";
+      document.documentElement.style.setProperty("--thermal-width", mm);
+      recEl.classList.remove("paper-58mm", "paper-80mm");
+      recEl.classList.add(db.paperSize === "58mm" ? "paper-58mm" : "paper-80mm");
+    }
+
+    function triggerPrint(targetClass) {
+      applyPaperWidthClass();
+      document.body.classList.remove("print-target-receipt", "print-target-a4-invoice");
+      document.body.classList.add(targetClass);
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove("print-target-receipt", "print-target-a4-invoice");
+      }, 700);
+    }
+
+    async function sendToConfiguredThermalPrinter(billRecord) {
+      applyPaperWidthClass();
+      const mode = db.printerConn || "Browser / Print Bridge";
+      const bridgeUrl = (db.printerBridgeUrl || "").trim();
+
+      if ((mode === "LAN" || mode === "Browser / Print Bridge") && bridgeUrl) {
+        try {
+          const resp = await fetch(bridgeUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              paperSize: db.paperSize,
+              connectionMode: mode,
+              receipt: billRecord
+            })
+          });
+          if (resp.ok) {
+            document.getElementById("printerStatusBadge").textContent =
+              `Printer: Sent via ${mode} (${db.paperSize})`;
+            return true;
+          }
+        } catch (e) {
+          // Fallback to browser thermal receipt print below
+        }
+      }
+
+      document.getElementById("printerStatusBadge").textContent =
+        `Printer: ${mode} (${db.paperSize}) — Print Ready`;
+      triggerPrint("print-target-receipt");
+      return true;
+    }
+
+    /* High-Volume Distinct Musical Ringtone Alert */
+    function highVolumeChime() {
+      try {
+        if (navigator.vibrate) {
+          navigator.vibrate([260, 110, 260, 110, 420]);
+        }
+        if (!audioContext) {
+          audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioContext.state === "suspended") {
+          audioContext.resume();
+        }
+        const now = audioContext.currentTime;
+        const ringNotes = [
+          { f: 659.25, t: 0.00, d: 0.14 },
+          { f: 830.61, t: 0.14, d: 0.14 },
+          { f: 987.77, t: 0.28, d: 0.14 },
+          { f: 1318.51, t: 0.42, d: 0.22 },
+          { f: 987.77, t: 0.66, d: 0.14 },
+          { f: 1174.66, t: 0.80, d: 0.14 },
+          { f: 1318.51, t: 0.94, d: 0.16 },
+          { f: 1567.98, t: 1.12, d: 0.32 }
+        ];
+        ringNotes.forEach(note => {
+          const osc1 = audioContext.createOscillator();
+          const osc2 = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          osc1.type = "triangle";
+          osc2.type = "sine";
+          osc1.frequency.setValueAtTime(note.f, now + note.t);
+          osc2.frequency.setValueAtTime(note.f * 2, now + note.t);
+          gain.gain.setValueAtTime(0.001, now + note.t);
+          gain.gain.linearRampToValueAtTime(0.9, now + note.t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.008, now + note.t + note.d);
+          osc1.connect(gain);
+          osc2.connect(gain);
+          gain.connect(audioContext.destination);
+          osc1.start(now + note.t);
+          osc2.start(now + note.t);
+          osc1.stop(now + note.t + note.d + 0.02);
+          osc2.stop(now + note.t + note.d + 0.02);
+        });
+      } catch (e) {}
+    }
+
+    function startRing() {
+      document.getElementById("globalRingBanner").style.display = "flex";
+      if (ringTimer) return;
+      highVolumeChime();
+      ringTimer = setInterval(highVolumeChime, 1750);
+    }
+
+    function stopRing() {
+      document.getElementById("globalRingBanner").style.display = "none";
+      if (navigator.vibrate) navigator.vibrate(0);
+      if (ringTimer) {
+        clearInterval(ringTimer);
+        ringTimer = null;
+      }
+    }
+
+    function goToStep(stepNum) {
+      activeStep = Math.max(1, Math.min(totalSteps, stepNum));
+      for (let i = 1; i <= totalSteps; i++) {
+        document.getElementById(`stepBtn${i}`).classList.toggle("active", i === activeStep);
+        document.getElementById(`stepPane${i}`).classList.toggle("hidden", i !== activeStep);
+      }
+      document.getElementById("prevStepBtn").disabled = activeStep === 1;
+      document.getElementById("nextStepBtn").disabled = activeStep === totalSteps;
+      document.getElementById("currentStepIndicator").textContent = stepLabels[activeStep];
+      if (activeStep === 2) {
+        setTimeout(() => initOrUpdateOwnerMap(), 120);
+      }
+      if (activeStep === 4) {
+        renderInvoicesTable();
+      }
+      if (activeStep === 5) {
+        renderQrAndShare();
+      }
+    }
+    window.goToStep = goToStep;
+
+    /* STEP 1: MANUAL POS BILLING & INVOICE RENDERING */
+    window.addToPosCart = function(itemId) {
+      const item = db.catalog.find(x => x.id === itemId);
+      if (!item) return;
+      const existing = posCart.find(c => c.id === item.id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        const cat = normalizeCategory(item.category);
+        posCart.push({
+          id: item.id,
+          name: item.name,
+          category: cat,
+          price: Number(item.price) || 0,
+          gstRate: getGstRateForCategory(cat),
+          qty: 1
+        });
+      }
+      renderPosSection();
+    };
+
+    window.adjPosQty = function(idx, delta) {
+      if (!posCart[idx]) return;
+      posCart[idx].qty += delta;
+      if (posCart[idx].qty <= 0) posCart.splice(idx, 1);
+      renderPosSection();
+    };
+
+    window.delPosRow = function(idx) {
+      posCart.splice(idx, 1);
+      renderPosSection();
+    };
+
+    function computeBillTotals(items, discountAmt = 0, deliveryAmt = 0) {
+      let subtotal = 0;
+      let gstTotal = 0;
+      const disc = Math.max(0, Number(discountAmt) || 0);
+      const deliv = Math.max(0, Number(deliveryAmt) || 0);
+
+      items.forEach(row => {
+        const qty = Math.max(1, Number(row.qty) || 1);
+        const unit = Number(row.price) || 0;
+        const lineSub = unit * qty;
+        subtotal += lineSub;
+      });
+
+      const taxableBase = Math.max(0, subtotal - disc);
+      const ratio = subtotal > 0 ? taxableBase / subtotal : 0;
+
+      items.forEach(row => {
+        const qty = Math.max(1, Number(row.qty) || 1);
+        const unit = Number(row.price) || 0;
+        const lineSub = unit * qty;
+        const rate = getGstRateForCategory(row.category);
+        gstTotal += ((lineSub * ratio) * rate) / 100;
+      });
+
+      const grandTotal = taxableBase + gstTotal + deliv;
+      return {
+        subtotal,
+        discount: disc,
+        delivery: deliv,
+        gstTotal,
+        grandTotal
+      };
+    }
+
+    function populateReceiptAndInvoiceDom(billData) {
+      const t = computeBillTotals(billData.items || [], billData.discount || 0, billData.delivery || 0);
+      const custDisplay = billData.customerName || "Walk-in Customer";
+      const phoneDisplay = billData.phone || "—";
+      const payDisplay = `${billData.paymentMode || "Cash"} • ${billData.paymentStatus || "Paid"}`;
+
+      // Thermal receipt
+      document.getElementById("recShopName").textContent = db.shopName;
+      document.getElementById("recShopAddress").textContent = db.shopAddress || "";
+      document.getElementById("recShopMeta").textContent = db.shopPhone ? `Tel: ${db.shopPhone}` : "Receipt";
+      document.getElementById("recGstNoLine").textContent = db.gstNumber ? `GSTIN: ${db.gstNumber}` : "";
+      document.getElementById("recBillNo").textContent = billData.billNo || "—";
+      document.getElementById("recOrderRef").textContent = billData.orderId || "Counter Sale";
+      document.getElementById("recDateTime").textContent = billData.timeText || "—";
+      document.getElementById("recCustLabel").textContent = custDisplay;
+      document.getElementById("recPhoneLabel").textContent = phoneDisplay;
+      document.getElementById("recPayStatusLabel").textContent = payDisplay;
+
+      const recItems = document.getElementById("recItemsList");
+      if (!billData.items || !billData.items.length) {
+        recItems.innerHTML = `<div class="muted">No items in receipt.</div>`;
+      } else {
+        recItems.innerHTML = billData.items.map(row => {
+          const lineTotal = (Number(row.price) || 0) * (Number(row.qty) || 1);
+          return `<div class="r-line"><span>${row.name} x${row.qty} (@₹${Number(row.price).toFixed(0)})</span><strong>₹${lineTotal.toFixed(2)}</strong></div>`;
+        }).join("");
+      }
+      document.getElementById("recSubtotal").textContent = `₹${t.subtotal.toFixed(2)}`;
+      document.getElementById("recDiscount").textContent = `-₹${t.discount.toFixed(2)}`;
+      document.getElementById("recDelivery").textContent = `₹${t.delivery.toFixed(2)}`;
+      document.getElementById("recGstAmount").textContent = `₹${t.gstTotal.toFixed(2)}`;
+      document.getElementById("recGrandTotal").textContent = `₹${t.grandTotal.toFixed(2)}`;
+
+      // A4 Invoice
+      document.getElementById("a4InvShopName").textContent = db.shopName;
+      document.getElementById("a4InvSignShop").textContent = db.shopName;
+      document.getElementById("a4InvShopAddress").textContent = db.shopAddress || "";
+      document.getElementById("a4InvShopMeta").textContent = db.shopPhone ? `Phone: ${db.shopPhone}` : "Tax Invoice";
+      document.getElementById("a4InvGstNo").textContent = db.gstNumber ? `GSTIN: ${db.gstNumber}` : "";
+      document.getElementById("a4InvBillNo").textContent = billData.billNo || "—";
+      document.getElementById("a4InvOrderRef").textContent = billData.orderId || "In-Store POS";
+      document.getElementById("a4InvDateTime").textContent = billData.timeText || "—";
+      document.getElementById("a4InvCustLabel").textContent = phoneDisplay !== "—" ? `${custDisplay} (${phoneDisplay})` : custDisplay;
+      document.getElementById("a4InvAddrLabel").textContent = billData.address ? `Address: ${billData.address}` : "";
+      document.getElementById("a4InvPayLabel").textContent = payDisplay;
+
+      const a4Body = document.getElementById("a4InvItemsBody");
+      if (!billData.items || !billData.items.length) {
+        a4Body.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#64748b;">No items added yet.</td></tr>`;
+      } else {
+        a4Body.innerHTML = billData.items.map((row, i) => {
+          const qty = Number(row.qty) || 1;
+          const rate = Number(row.price) || 0;
+          const lineSub = rate * qty;
+          const gstPct = getGstRateForCategory(row.category);
+          const lineGst = (lineSub * gstPct) / 100;
+          const lineGrand = lineSub + lineGst;
+          return `
+            <tr>
+              <td>${i + 1}</td>
+              <td><strong>${row.name}</strong></td>
+              <td>${normalizeCategory(row.category)}</td>
+              <td>${qty}</td>
+              <td>₹${rate.toFixed(2)}</td>
+              <td>${gstPct}%</td>
+              <td>₹${lineGst.toFixed(2)}</td>
+              <td><strong>₹${lineGrand.toFixed(2)}</strong></td>
+            </tr>
+          `;
+        }).join("");
+      }
+      document.getElementById("a4InvSubtotal").textContent = `₹${t.subtotal.toFixed(2)}`;
+      document.getElementById("a4InvDiscount").textContent = `-₹${t.discount.toFixed(2)}`;
+      document.getElementById("a4InvDelivery").textContent = `₹${t.delivery.toFixed(2)}`;
+      document.getElementById("a4InvGstAmount").textContent = `₹${t.gstTotal.toFixed(2)}`;
+      document.getElementById("a4InvGrandTotal").textContent = `₹${t.grandTotal.toFixed(2)}`;
+    }
+
+    function renderPosSection() {
+      const picker = document.getElementById("posCatalogGrid");
+      const renderGroup = (cat) => {
+        const items = db.catalog.filter(x => normalizeCategory(x.category) === cat);
+        if (!items.length) return "";
+        const rate = getGstRateForCategory(cat);
+        return `
+          <div style="margin-bottom:14px;">
+            <h4 style="margin-bottom:8px;">${getCategorySymbol(cat)} ${cat} (${rate}% GST)</h4>
+            <div class="grid-3">
+              ${items.map(item => `
+                <div class="tile">
+                  <div>
+                    <span class="pill pill-info">${getCategorySymbol(cat)} ${cat}</span>
+                    <div style="font-weight:700; margin-top:6px;">${item.name}</div>
+                    <div class="price">₹${Number(item.price).toFixed(2)}</div>
+                  </div>
+                  <button type="button" onclick="addToPosCart('${item.id}')">+ Add to Bill</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      };
+      picker.innerHTML = ALLOWED_CATEGORIES.map(renderGroup).join("");
+
+      const cartEl = document.getElementById("posCartItems");
+      if (!posCart.length) {
+        cartEl.innerHTML = `<div class="muted">No items added yet.</div>`;
+      } else {
+        cartEl.innerHTML = posCart.map((row, i) => {
+          const sub = row.price * row.qty;
+          const gstAmt = (sub * row.gstRate) / 100;
+          return `
+            <div class="cart-row">
+              <div>
+                <strong>${row.name}</strong> <span class="pill pill-info">${row.category}</span>
+                <div class="muted">₹${row.price.toFixed(2)} × ${row.qty} = ₹${sub.toFixed(2)} + GST (${row.gstRate}%): ₹${gstAmt.toFixed(2)}</div>
+              </div>
+              <div class="qty-box">
+                <button type="button" class="btn-sec qty-btn" onclick="adjPosQty(${i}, -1)">-</button>
+                <strong>${row.qty}</strong>
+                <button type="button" class="btn-sec qty-btn" onclick="adjPosQty(${i}, 1)">+</button>
+                <button type="button" class="btn-err" style="padding:6px 10px;" onclick="delPosRow(${i})">Remove</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const custName = document.getElementById("posCustName").value.trim() || "Walk-in Customer";
+      const custPhone = document.getElementById("posCustPhone").value.trim();
+      const payMode = document.getElementById("posPayMode").value;
+      const disc = Number(document.getElementById("posDiscountInput").value) || 0;
+      const deliv = Number(document.getElementById("posDeliveryChargeInput").value) || 0;
+
+      populateReceiptAndInvoiceDom({
+        billNo: "PREVIEW",
+        orderId: "Counter Sale",
+        timeText: new Date().toLocaleString([], { dateStyle: "short", timeStyle: "short" }),
+        customerName: custName,
+        phone: custPhone,
+        paymentMode: payMode,
+        paymentStatus: "Paid",
+        items: posCart,
+        discount: disc,
+        delivery: deliv
+      });
+    }
+
+    async function generateBillAndPrint() {
+      if (!posCart.length) {
+        alert("Please add at least one item to the bill.");
+        return;
+      }
+      const now = new Date();
+      const billId = "bill_" + now.getTime();
+      const billNo = "INV-" + String(now.getTime()).slice(-6);
+      const timeText = now.toLocaleString([], { dateStyle: "short", timeStyle: "short" });
+      const custName = document.getElementById("posCustName").value.trim() || "Walk-in Customer";
+      const custPhone = document.getElementById("posCustPhone").value.trim();
+      const payMode = document.getElementById("posPayMode").value;
+      const disc = Number(document.getElementById("posDiscountInput").value) || 0;
+      const deliv = Number(document.getElementById("posDeliveryChargeInput").value) || 0;
+      const totals = computeBillTotals(posCart, disc, deliv);
+
+      const billRecord = {
+        id: billId,
+        billNo,
+        source: "Counter POS",
+        customerName: custName,
+        phone: custPhone,
+        paymentMode: payMode,
+        paymentStatus: "Paid",
+        items: posCart.map(x => ({ ...x })),
+        subtotal: totals.subtotal,
+        discount: totals.discount,
+        delivery: totals.delivery,
+        gstTotal: totals.gstTotal,
+        total: totals.grandTotal,
+        createdAt: now.getTime(),
+        timeText
+      };
+
+      db.storeBills.unshift(billRecord);
+      saveState();
+      updateSalesKpis();
+      renderInvoicesTable();
+      populateReceiptAndInvoiceDom(billRecord);
+      await fbPut(`storeBills/${billId}`, billRecord);
+
+      const hasCctv = posCart.some(x => normalizeCategory(x.category) === "CCTV & Security");
+      if (hasCctv) {
+        triggerPrint("print-target-a4-invoice");
+      } else {
+        await sendToConfiguredThermalPrinter(billRecord);
+      }
+    }
+
+    /* AUTOMATIC ONLINE ORDER BILLING & THERMAL RECEIPT PRINTING (IDEMPOTENT) */
+    async function ensureAutomaticOrderBillAndThermalPrint(orderObj) {
+      if (!orderObj || !orderObj.id) return null;
+      let existingBill = db.storeBills.find(b => b.orderId === orderObj.id);
+      if (!existingBill) {
+        const qty = Math.max(1, Number(orderObj.qty) || 1);
+        const unitPrice = Number(orderObj.price) || 0;
+        const cat = normalizeCategory(orderObj.category);
+        const gstRate = getGstRateForCategory(cat);
+        const disc = Number(orderObj.discount) || 0;
+        const deliv = Number(orderObj.deliveryCharge) || 0;
+        const items = [{
+          id: orderObj.itemId || orderObj.id,
+          name: orderObj.itemName,
+          category: cat,
+          price: unitPrice,
+          gstRate,
+          qty
+        }];
+        const totals = computeBillTotals(items, disc, deliv);
+        const ts = Number(orderObj.createdAt) || Date.now();
+        const billId = "inv_ord_" + orderObj.id;
+        const billNo = "INV-" + String(ts).slice(-6);
+        const timeText = orderObj.timeText || new Date(ts).toLocaleString([], { dateStyle: "short", timeStyle: "short" });
+
+        existingBill = {
+          id: billId,
+          billNo,
+          orderId: orderObj.id,
+          source: "Online Order (Auto)",
+          customerName: orderObj.customerName,
+          phone: orderObj.phone,
+          address: orderObj.address || "",
+          paymentMode: orderObj.paymentMode || "COD",
+          paymentStatus: orderObj.paymentStatus || "Unpaid",
+          items,
+          subtotal: totals.subtotal,
+          discount: totals.discount,
+          delivery: totals.delivery,
+          gstTotal: totals.gstTotal,
+          total: totals.grandTotal,
+          createdAt: ts,
+          timeText
+        };
+
+        db.storeBills.unshift(existingBill);
+        orderObj.invoiceId = billId;
+        orderObj.invoiceNo = billNo;
+        saveState();
+        await fbPut(`storeBills/${billId}`, existingBill);
+        await fbPut(`onlineOrders/${orderObj.id}`, orderObj);
+      }
+
+      populateReceiptAndInvoiceDom(existingBill);
+      updateSalesKpis();
+      renderInvoicesTable();
+
+      if (!printedOrderSet.has(orderObj.id)) {
+        printedOrderSet.add(orderObj.id);
+        saveState();
+        await sendToConfiguredThermalPrinter(existingBill);
+      }
+      return existingBill;
+    }
+
+    window.viewOrPrintInvoiceById = async function(billId, mode = "thermal") {
+      const bill = db.storeBills.find(b => b.id === billId);
+      if (!bill) return;
+      populateReceiptAndInvoiceDom(bill);
+      if (mode === "a4") {
+        triggerPrint("print-target-a4-invoice");
+      } else {
+        await sendToConfiguredThermalPrinter(bill);
+      }
+    };
+
+    function renderInvoicesTable() {
+      const tbody = document.getElementById("invoicesTableBody");
+      if (!db.storeBills.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="muted">No invoices generated yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = db.storeBills.map(b => `
+        <tr>
+          <td><strong>${b.billNo || b.id}</strong></td>
+          <td>${b.source || "POS"}${b.orderId ? `<div class="muted">${b.orderId}</div>` : ""}</td>
+          <td>${b.customerName || "Walk-in"}<div class="muted">${b.phone || ""}</div></td>
+          <td>${b.timeText || ""}</td>
+          <td><span class="pill ${b.paymentStatus === "Paid" ? "pill-ok" : "pill-warn"}">${b.paymentMode || "Cash"} • ${b.paymentStatus || "Paid"}</span></td>
+          <td><strong>₹${Number(b.total || 0).toFixed(2)}</strong></td>
+          <td>
+            <div class="row" style="gap:6px;">
+              <button type="button" class="btn-sec" style="padding:6px 10px;" onclick="viewOrPrintInvoiceById('${b.id}', 'thermal')">🧾 Thermal</button>
+              <button type="button" class="btn-sec" style="padding:6px 10px;" onclick="viewOrPrintInvoiceById('${b.id}', 'a4')">🖨️ A4</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    /* STEP 2: ONLINE ORDERS & INTERACTIVE LEAFLET GPS TRACKING */
+    function parseCoordsFromOrder(ord) {
+      if (ord && ord.customerCoords && typeof ord.customerCoords.lat === "number") {
+        return ord.customerCoords;
+      }
+      if (ord && ord.locationLink) {
+        const m = String(ord.locationLink).match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+        if (m) return { lat: parseFloat(m[1]), lng: parseFloat(m[2]) };
+      }
+      return null;
+    }
+
+    function parseRiderCoordsFromOrder(ord) {
+      if (ord && ord.riderCoords && typeof ord.riderCoords.lat === "number") {
+        return ord.riderCoords;
+      }
+      if (ord && ord.liveShopLink) {
+        const m = String(ord.liveShopLink).match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+        if (m) return { lat: parseFloat(m[1]), lng: parseFloat(m[2]) };
+      }
+      return null;
+    }
+
+    function drawPointsOnLeafletMap(mapInstance, layersArr, points) {
+      if (!mapInstance || typeof L === "undefined") return;
+      layersArr.forEach(l => mapInstance.removeLayer(l));
+      layersArr.length = 0;
+
+      const validPts = points.filter(p => p && typeof p.lat === "number" && !Number.isNaN(p.lat) && typeof p.lng === "number" && !Number.isNaN(p.lng));
+      if (!validPts.length) return;
+
+      const latLngs = [];
+      validPts.forEach(pt => {
+        const marker = L.circleMarker([pt.lat, pt.lng], {
+          radius: 9,
+          color: "#0f172a",
+          weight: 2,
+          fillColor: pt.color || "#2563eb",
+          fillOpacity: 0.9
+        }).addTo(mapInstance);
+        marker.bindPopup(`<strong>${pt.label}</strong><br/>${pt.sub || ""}`);
+        layersArr.push(marker);
+        latLngs.push([pt.lat, pt.lng]);
+      });
+
+      if (latLngs.length >= 2) {
+        const line = L.polyline(latLngs, { color: "#2563eb", weight: 3, dashArray: "6,6" }).addTo(mapInstance);
+        layersArr.push(line);
+        mapInstance.fitBounds(latLngs, { padding: [28, 28] });
+      } else {
+        mapInstance.setView(latLngs[0], 15);
+      }
+    }
+
+    function initOrUpdateCustomerMap(focusOrder = null) {
+      const el = document.getElementById("customerLiveMap");
+      if (!el || typeof L === "undefined") return;
+      if (!customerMap) {
+        customerMap = L.map("customerLiveMap").setView([24.8333, 92.7789], 13);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "&copy; OpenStreetMap"
+        }).addTo(customerMap);
+      }
+      setTimeout(() => customerMap.invalidateSize(), 100);
+
+      const pts = [];
+      if (focusOrder) {
+        const cCoords = parseCoordsFromOrder(focusOrder);
+        const rCoords = parseRiderCoordsFromOrder(focusOrder);
+        if (cCoords) {
+          pts.push({ lat: cCoords.lat, lng: cCoords.lng, label: "Delivery Location", sub: focusOrder.address || "", color: "#15803d" });
+        }
+        if (rCoords) {
+          pts.push({ lat: rCoords.lat, lng: rCoords.lng, label: "Delivery Partner Live GPS", sub: `Status: ${focusOrder.status || "Pending"}`, color: "#dc2626" });
+        }
+      }
+      if (currentRiderCoords && !pts.some(p => p.label.includes("Delivery Partner"))) {
+        pts.push({ lat: currentRiderCoords.lat, lng: currentRiderCoords.lng, label: "Active GPS Location", sub: "Live device reading", color: "#2563eb" });
+      }
+
+      document.getElementById("customerMapCaption").textContent = pts.length
+        ? `Showing ${pts.length} live GPS point(s) on map.`
+        : "No GPS coordinates attached yet. Use 'Detect My GPS Location' or enter a Google Maps link.";
+
+      drawPointsOnLeafletMap(customerMap, customerMapLayers, pts);
+    }
+
+    function initOrUpdateOwnerMap() {
+      const el = document.getElementById("ownerLiveMap");
+      if (!el || typeof L === "undefined") return;
+      if (!ownerMap) {
+        ownerMap = L.map("ownerLiveMap").setView([24.8333, 92.7789], 13);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "&copy; OpenStreetMap"
+        }).addTo(ownerMap);
+      }
+      setTimeout(() => ownerMap.invalidateSize(), 100);
+
+      const pts = [];
+      db.onlineOrders.slice(0, 15).forEach(ord => {
+        const c = parseCoordsFromOrder(ord);
+        if (c) {
+          pts.push({
+            lat: c.lat,
+            lng: c.lng,
+            label: `Customer: ${ord.customerName}`,
+            sub: `${ord.itemName} • ${ord.status || "Pending"}`,
+            color: "#15803d"
+          });
+        }
+        const r = parseRiderCoordsFromOrder(ord);
+        if (r) {
+          pts.push({
+            lat: r.lat,
+            lng: r.lng,
+            label: `Rider (${ord.id})`,
+            sub: `Status: ${ord.status || "Out for Delivery"}`,
+            color: "#dc2626"
+          });
+        }
+      });
+
+      if (currentRiderCoords) {
+        pts.push({
+          lat: currentRiderCoords.lat,
+          lng: currentRiderCoords.lng,
+          label: "Current Device GPS",
+          sub: "Live rider/store stream",
+          color: "#2563eb"
+        });
+      }
+
+      drawPointsOnLeafletMap(ownerMap, ownerMapLayers, pts);
+    }
+
+    function startLiveRiderGps() {
+      if (!navigator.geolocation) {
+        document.getElementById("ownerGpsStatusText").textContent = "GPS not supported in this browser.";
+        return;
+      }
+      if (riderWatchId !== null) return;
+
+      document.getElementById("ownerGpsStatusText").textContent = "Requesting live GPS permission...";
+      riderWatchId = navigator.geolocation.watchPosition(
+        async (pos) => {
+          const lat = Number(pos.coords.latitude.toFixed(6));
+          const lng = Number(pos.coords.longitude.toFixed(6));
+          currentRiderCoords = { lat, lng };
+          const link = `https://www.google.com/maps?q=${lat},${lng}`;
+          document.getElementById("ownerGpsStatusText").textContent =
+            `Live GPS Active: ${lat}, ${lng} (±${Math.round(pos.coords.accuracy)}m)`;
+
+          const activeDeliveries = db.onlineOrders.filter(o =>
+            o.status === "Out for Delivery" || o.status === "Ready" || o.status === "Accepted"
+          );
+          for (const ord of activeDeliveries) {
+            ord.liveShopLink = link;
+            ord.riderCoords = { lat, lng, updatedAt: Date.now() };
+            await fbPut(`onlineOrders/${ord.id}/liveShopLink`, link);
+            await fbPut(`onlineOrders/${ord.id}/riderCoords`, ord.riderCoords);
+          }
+          saveState();
+          initOrUpdateOwnerMap();
+          renderCustomerTracker();
+        },
+        (err) => {
+          const msg = err.code === 1
+            ? "GPS permission denied. Enable location permission in browser settings."
+            : err.code === 2
+              ? "GPS signal unavailable / location service disabled."
+              : "GPS signal timed out. Try outdoors or enter manual address/link.";
+          document.getElementById("ownerGpsStatusText").textContent = msg;
+        },
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+      );
+    }
+
+    function stopLiveRiderGps() {
+      if (riderWatchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(riderWatchId);
+        riderWatchId = null;
+      }
+      document.getElementById("ownerGpsStatusText").textContent = "Live GPS stopped.";
+    }
+
+    function updateSalesKpis() {
+      const onlineCount = db.onlineOrders.length;
+      const activeCount = db.onlineOrders.filter(o => (o.status || "Pending") !== "Delivered").length;
+      const storeBillsCount = db.storeBills.length;
+
+      const onlineRev = db.onlineOrders.reduce((s, o) => s + (Number(o.total) || Number(o.price) || 0), 0);
+      const storeRev = db.storeBills.reduce((s, b) => s + (Number(b.total) || 0), 0);
+
+      document.getElementById("kpiOnlineCount").textContent = String(onlineCount);
+      document.getElementById("kpiNotReadyCount").textContent = String(activeCount);
+      document.getElementById("kpiStoreBillsCount").textContent = String(storeBillsCount);
+      document.getElementById("kpiCombinedRevenue").textContent = `₹${(onlineRev + storeRev).toFixed(2)}`;
+    }
+
+    function renderOnlineOrders() {
+      updateSalesKpis();
+      const listEl = document.getElementById("ownerOnlineOrdersList");
+      const filter = document.getElementById("onlineFilterSelect").value;
+      const rows = db.onlineOrders.filter(o => filter === "All" || (o.status || "Pending") === filter);
+
+      if (!rows.length) {
+        listEl.innerHTML = `<div class="muted">No online orders for this filter.</div>`;
+        return;
+      }
+
+      const statuses = ["Pending", "Accepted", "Preparing", "Ready", "Out for Delivery", "Delivered"];
+
+      listEl.innerHTML = rows.map(ord => {
+        const idx = db.onlineOrders.findIndex(x => x.id === ord.id);
+        const st = ord.status || "Pending";
+        const payStat = ord.paymentStatus || "Unpaid";
+        const totalAmt = Number(ord.total) || Number(ord.price) || 0;
+        const qty = Math.max(1, Number(ord.qty) || 1);
+
+        return `
+          <div class="order-item">
+            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center;">
+              <div>
+                <strong>${ord.itemName} × ${qty}</strong> (${normalizeCategory(ord.category)}) — <span class="price">₹${totalAmt.toFixed(2)}</span>
+                <span class="pill ${st === "Delivered" || st === "Ready" ? "pill-ok" : "pill-warn"}" style="margin-left:6px;">${st}</span>
+                <span class="pill ${payStat === "Paid" ? "pill-ok" : "pill-err"}" style="margin-left:4px;">${ord.paymentMode || "COD"} • ${payStat}</span>
+              </div>
+              <div class="row">
+                <select style="width:auto; margin:0;" onchange="setOrderStatus(${idx}, this.value)">
+                  ${statuses.map(s => `<option value="${s}" ${st === s ? "selected" : ""}>${s}</option>`).join("")}
+                </select>
+                <select style="width:auto; margin:0;" onchange="setOrderPaymentStatus(${idx}, this.value)">
+                  <option value="Unpaid" ${payStat === "Unpaid" ? "selected" : ""}>Unpaid</option>
+                  <option value="Paid" ${payStat === "Paid" ? "selected" : ""}>Paid (Confirmed)</option>
+                </select>
+                <span class="muted">${ord.timeText || ""}</span>
+              </div>
+            </div>
+            <div class="muted" style="margin-top:4px;">Order ID: <strong>${ord.id}</strong> • Invoice: <strong>${ord.invoiceNo || "Auto-linked"}</strong> • ${ord.fulfillmentType || "Home Delivery"}</div>
+            <div style="margin-top:6px;"><strong>Customer:</strong> ${ord.customerName} | <strong>Phone:</strong> <a class="link" href="tel:${ord.phone}">${ord.phone}</a></div>
+            <div><strong>Address:</strong> ${ord.address}</div>
+            ${ord.locationLink ? `<div><strong>Customer Pin:</strong> <a class="link" href="${ord.locationLink}" target="_blank" rel="noopener">${ord.locationLink}</a></div>` : ""}
+            ${ord.liveShopLink ? `<div><strong>Live Rider Pin:</strong> <a class="link" href="${ord.liveShopLink}" target="_blank" rel="noopener">${ord.liveShopLink}</a></div>` : ""}
+            <div class="row" style="margin-top:10px;">
+              <button type="button" class="btn-ok" onclick="setOrderStatus(${idx}, 'Ready')">Mark Ready</button>
+              <button type="button" class="btn-sec" onclick="setOrderStatus(${idx}, 'Out for Delivery')">Out for Delivery</button>
+              <label class="muted" style="margin:0; display:inline-flex; align-items:center; gap:4px;">
+                Prep (min):
+                <input type="number" min="1" value="${ord.prepMins ?? ""}" style="width:72px; margin:0; padding:6px;" onchange="setOrderTiming(${idx}, 'prepMins', this.value)" />
+              </label>
+              <label class="muted" style="margin:0; display:inline-flex; align-items:center; gap:4px;">
+                ETA (min):
+                <input type="number" min="1" value="${ord.reachMins ?? ""}" style="width:72px; margin:0; padding:6px;" onchange="setOrderTiming(${idx}, 'reachMins', this.value)" />
+              </label>
+              <button type="button" class="btn-sec" onclick="shareOrderGps(${idx})">📍 Send My GPS</button>
+              <button type="button" onclick="reprintOnlineOrderThermal(${idx})">🧾 Reprint Thermal</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      initOrUpdateOwnerMap();
+    }
+
+    window.setOrderStatus = async function(idx, st) {
+      if (!db.onlineOrders[idx]) return;
+      db.onlineOrders[idx].status = st;
+      saveState();
+      renderOnlineOrders();
+      renderCustomerTracker();
+      await fbPut(`onlineOrders/${db.onlineOrders[idx].id}/status`, st);
+    };
+
+    window.setOrderPaymentStatus = async function(idx, payStat) {
+      if (!db.onlineOrders[idx]) return;
+      db.onlineOrders[idx].paymentStatus = payStat;
+      const linkedBill = db.storeBills.find(b => b.orderId === db.onlineOrders[idx].id);
+      if (linkedBill) {
+        linkedBill.paymentStatus = payStat;
+        await fbPut(`storeBills/${linkedBill.id}/paymentStatus`, payStat);
+      }
+      saveState();
+      renderOnlineOrders();
+      renderInvoicesTable();
+      await fbPut(`onlineOrders/${db.onlineOrders[idx].id}/paymentStatus`, payStat);
+    };
+
+    window.setOrderTiming = async function(idx, key, val) {
+      if (!db.onlineOrders[idx]) return;
+      const parsed = val === "" ? "" : Number(val);
+      db.onlineOrders[idx][key] = parsed;
+      saveState();
+      renderCustomerTracker();
+      await fbPut(`onlineOrders/${db.onlineOrders[idx].id}/${key}`, parsed);
+    };
+
+    window.shareOrderGps = function(idx) {
+      if (!db.onlineOrders[idx] || !navigator.geolocation) {
+        alert("GPS not available on this device.");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(async pos => {
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        currentRiderCoords = { lat, lng };
+        const link = `https://www.google.com/maps?q=${lat},${lng}`;
+        db.onlineOrders[idx].liveShopLink = link;
+        db.onlineOrders[idx].riderCoords = { lat, lng, updatedAt: Date.now() };
+        saveState();
+        renderOnlineOrders();
+        renderCustomerTracker();
+        await fbPut(`onlineOrders/${db.onlineOrders[idx].id}/liveShopLink`, link);
+        await fbPut(`onlineOrders/${db.onlineOrders[idx].id}/riderCoords`, db.onlineOrders[idx].riderCoords);
+      }, () => alert("Unable to read GPS location. Check location permission."));
+    };
+
+    window.reprintOnlineOrderThermal = async function(idx) {
+      const ord = db.onlineOrders[idx];
+      if (!ord) return;
+      let bill = db.storeBills.find(b => b.orderId === ord.id);
+      if (!bill) {
+        printedOrderSet.delete(ord.id);
+        bill = await ensureAutomaticOrderBillAndThermalPrint(ord);
+        return;
+      }
+      populateReceiptAndInvoiceDom(bill);
+      await sendToConfiguredThermalPrinter(bill);
+    };
+
+    function renderCustomerTracker() {
+      const q = (document.getElementById("custTrackInput").value || "").trim().toLowerCase();
+      const box = document.getElementById("custTrackResult");
+      let match = null;
+      if (q) {
+        match = db.onlineOrders.find(o =>
+          (o.id && o.id.toLowerCase().includes(q)) ||
+          (o.phone && o.phone.toLowerCase().includes(q))
+        );
+      } else {
+        match = db.onlineOrders[0] || null;
+      }
+      if (!match) {
+        box.innerHTML = `<span class="muted">No matching order found yet.</span>`;
+        initOrUpdateCustomerMap(null);
+        return;
+      }
+      const st = match.status || "Pending";
+      const payStat = match.paymentStatus || "Unpaid";
+      const isDoneOrReady = st === "Ready" || st === "Out for Delivery" || st === "Delivered";
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div><strong>${match.itemName} × ${match.qty || 1}</strong> <span class="muted">(Order: ${match.id})</span></div>
+          <div>
+            <span class="pill ${isDoneOrReady ? "pill-ok" : "pill-warn"}">${st}</span>
+            <span class="pill ${payStat === "Paid" ? "pill-ok" : "pill-err"}">${match.paymentMode || "COD"} • ${payStat}</span>
+          </div>
+        </div>
+        <div class="muted" style="margin-top:6px;">
+          Prep Time: <strong>${match.prepMins ? match.prepMins + " mins" : "Pending"}</strong> •
+          Delivery ETA: <strong>${match.reachMins ? match.reachMins + " mins" : "Pending"}</strong> •
+          Total: <strong>₹${Number(match.total || match.price || 0).toFixed(2)}</strong>
+        </div>
+        ${match.liveShopLink ? `<div style="margin-top:6px;"><a class="link" href="${match.liveShopLink}" target="_blank" rel="noopener">Open Delivery GPS Link</a></div>` : ""}
+      `;
+      initOrUpdateCustomerMap(match);
+    }
+
+    /* STEP 3 & CUSTOMER CATALOG: 3 CATEGORIES ONLY */
+    window.pickCustomerItem = function(id) {
+      const item = db.catalog.find(x => x.id === id && !x.outOfStock);
+      if (!item) return;
+      selectedCatalogId = item.id;
+      renderCustomerCatalog();
+    };
+
+    function renderCatalogCardsHtml(itemsList, chosenId) {
+      return itemsList.map(item => {
+        const cat = normalizeCategory(item.category);
+        const rate = getGstRateForCategory(cat);
+        const baseP = Number(item.price) || 0;
+        const withGst = baseP + (baseP * rate) / 100;
+        const isSel = chosenId && chosenId === item.id;
+        const imgSrc = item.photo || makeItemSamplePhoto(item.name);
+        return `
+          <div class="tile">
+            <div>
+              <img src="${imgSrc}" class="item-photo" alt="${item.name}" />
+              <span class="pill pill-info">${getCategorySymbol(cat)} ${cat}</span>
+              <div style="font-weight:700; margin-top:6px;">${item.name}</div>
+              ${item.description ? `<div class="muted" style="margin-top:3px;">${item.description}</div>` : ""}
+              <div class="price" style="margin-top:6px;">₹${withGst.toFixed(2)}</div>
+              <div class="muted">Base ₹${baseP.toFixed(2)} + ${rate}% GST</div>
+            </div>
+            <div>
+              ${
+                item.outOfStock
+                  ? `<span class="pill pill-err">Out of Stock</span>`
+                  : `<button type="button" onclick="pickCustomerItem('${item.id}')">${isSel ? "Selected ✓" : "Select Item"}</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCustomerCatalog() {
+      const grid = document.getElementById("custCatalogGrid");
+      const filterCat = document.getElementById("custCategoryFilter").value;
+      if (!selectedCatalogId || !(db.catalog.find(x => x.id === selectedCatalogId && !x.outOfStock))) {
+        selectedCatalogId = ((db.catalog.find(x => !x.outOfStock)) || {}).id || null;
+      }
+      const chosen = db.catalog.find(x => x.id === selectedCatalogId);
+
+      const catsToShow = filterCat === "All" ? ALLOWED_CATEGORIES : [filterCat];
+      grid.innerHTML = catsToShow.map(cat => {
+        const list = db.catalog.filter(x => normalizeCategory(x.category) === cat);
+        return `
+          <div style="margin-bottom:18px;">
+            <h4 style="margin-bottom:8px;">${getCategorySymbol(cat)} ${cat}</h4>
+            <div class="grid-3">${list.length ? renderCatalogCardsHtml(list, chosen?.id) : `<div class="muted">No products in ${cat} yet.</div>`}</div>
+          </div>
+        `;
+      }).join("");
+
+      if (chosen) {
+        const cat = normalizeCategory(chosen.category);
+        const rate = getGstRateForCategory(cat);
+        const qty = Math.max(1, Number(document.getElementById("orderQty").value) || 1);
+        const unitTotal = chosen.price + (chosen.price * rate) / 100;
+        document.getElementById("custSelectedItemLabel").textContent =
+          `${getCategorySymbol(cat)} ${cat} — ${chosen.name} × ${qty} = ₹${(unitTotal * qty).toFixed(2)} (incl. ${rate}% GST)`;
+      } else {
+        document.getElementById("custSelectedItemLabel").textContent = "No available product selected";
+      }
+    }
+
+    function renderOwnerSectionCards(sectionItems) {
+      return sectionItems.map(item => {
+        const idx = db.catalog.findIndex(x => x.id === item.id);
+        const cat = normalizeCategory(item.category);
+        const rate = getGstRateForCategory(cat);
+        const imgSrc = item.photo || makeItemSamplePhoto(item.name);
+        return `
+          <div class="tile">
+            <div>
+              <img src="${imgSrc}" class="item-photo" alt="${item.name}" />
+              <span class="pill pill-info">${getCategorySymbol(cat)} ${cat}</span>
+              <div style="font-weight:700; margin-top:6px;">${item.name}</div>
+              ${item.description ? `<div class="muted" style="margin-top:2px;">${item.description}</div>` : ""}
+              <div class="price" style="margin-top:4px;">₹${Number(item.price).toFixed(2)} <span class="muted" style="font-weight:600;">(${rate}% GST)</span></div>
+              <div style="margin-top:4px;"><span class="pill ${item.outOfStock ? "pill-err" : "pill-ok"}">${item.outOfStock ? "Out of Stock" : "Available"}</span></div>
+            </div>
+            <div class="row">
+              <button type="button" class="btn-sec" onclick="openEditProduct('${item.id}')">Edit</button>
+              <button type="button" class="btn-sec" onclick="toggleCatalogStock(${idx})">${item.outOfStock ? "Available" : "Out of Stock"}</button>
+              <button type="button" class="btn-err" onclick="deleteCatalogItem(${idx})">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderOwnerCatalog() {
+      const list = document.getElementById("ownerCatalogList");
+      list.innerHTML = ALLOWED_CATEGORIES.map(cat => {
+        const items = db.catalog.filter(x => normalizeCategory(x.category) === cat);
+        return `
+          <div style="margin-bottom:18px;">
+            <h4 style="margin-bottom:8px;">${getCategorySymbol(cat)} ${cat} (${items.length})</h4>
+            <div class="grid-3">${items.length ? renderOwnerSectionCards(items) : `<div class="muted">No products in ${cat} yet.</div>`}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.openEditProduct = function(itemId) {
+      const item = db.catalog.find(x => x.id === itemId);
+      if (!item) return;
+      document.getElementById("editProdId").value = item.id;
+      document.getElementById("editProdCat").value = normalizeCategory(item.category);
+      document.getElementById("editProdName").value = item.name;
+      document.getElementById("editProdPrice").value = item.price;
+      document.getElementById("editProdDesc").value = item.description || "";
+      document.getElementById("editProdPhotoUrl").value = item.photo || "";
+      document.getElementById("editProdPhotoFile").value = "";
+      document.getElementById("editProductBox").classList.remove("hidden");
+    };
+
+    window.toggleCatalogStock = async function(idx) {
+      if (!db.catalog[idx]) return;
+      db.catalog[idx].outOfStock = !db.catalog[idx].outOfStock;
+      saveState();
+      refreshAllUi();
+      await fbPut("catalog", db.catalog);
+    };
+
+    window.deleteCatalogItem = async function(idx) {
+      if (!db.catalog[idx]) return;
+      if (!confirm(`Delete "${db.catalog[idx].name}"?`)) return;
+      db.catalog.splice(idx, 1);
+      saveState();
+      refreshAllUi();
+      await fbPut("catalog", db.catalog);
+    };
+
+    /* STEP 5: CONFIG, QR, PIN CHANGE & HEADER */
+    function renderQrAndShare() {
+      const link = window.location.href.split("?")[0];
+      document.getElementById("shareCustomerLinkBox").value = link;
+      document.getElementById("customerQrImage").src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(link)}`;
+    }
+
+    function renderConfigFields() {
+      document.getElementById("cfgShopName").value = db.shopName;
+      document.getElementById("cfgShopAddress").value = db.shopAddress;
+      document.getElementById("cfgGstNumber").value = db.gstNumber;
+      document.getElementById("cfgCctvGst").value = db.cctvGst;
+      document.getElementById("cfgFastFoodGst").value = db.fastFoodGst;
+      document.getElementById("cfgOtherGst").value = db.otherGst;
+      document.getElementById("cfgShopPhone").value = db.shopPhone;
+      document.getElementById("cfgShopUpi").value = db.shopUpi;
+      document.getElementById("cfgFirebaseUrl").value = db.fbUrl;
+      document.getElementById("cfgPaperSize").value = db.paperSize;
+      document.getElementById("cfgPrinterConn").value = db.printerConn;
+      document.getElementById("cfgPrinterBridgeUrl").value = db.printerBridgeUrl;
+    }
+
+    function renderHeaderInfo() {
+      document.title = `${db.shopName} — Shop Tk POS`;
+      document.getElementById("topShopName").textContent = db.shopName;
+      document.getElementById("custShopHeading").textContent = db.shopName;
+      document.getElementById("custShopSub").innerHTML =
+        `Support / Phone: ${db.shopPhone || "Not set yet"} • GSTIN: <strong>${db.gstNumber || "Not set"}</strong>`;
+      document.getElementById("custShopAddressLine").textContent =
+        `Address: ${db.shopAddress || "Store Address Not Set"}`;
+      applyPaperWidthClass();
+      updateSyncBadges();
+    }
+
+    function refreshAllUi() {
+      renderHeaderInfo();
+      renderCustomerCatalog();
+      renderCustomerTracker();
+      renderPosSection();
+      renderOnlineOrders();
+      renderOwnerCatalog();
+      renderInvoicesTable();
+      renderConfigFields();
+      renderQrAndShare();
+    }
+
+    function showCustomerView() {
+      document.getElementById("customerSection").classList.remove("hidden");
+      document.getElementById("ownerPinPanel").classList.add("hidden");
+      document.getElementById("ownerSection").classList.add("hidden");
+      document.getElementById("btnCustomerMode").classList.add("active");
+      document.getElementById("btnOwnerMode").classList.remove("active");
+      renderCustomerTracker();
+    }
+
+    function showPinView() {
+      document.getElementById("customerSection").classList.add("hidden");
+      document.getElementById("ownerPinPanel").classList.remove("hidden");
+      document.getElementById("ownerSection").classList.add("hidden");
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinErrorMsg").textContent = "";
+      document.getElementById("btnOwnerMode").classList.add("active");
+      document.getElementById("btnCustomerMode").classList.remove("active");
+    }
+
+    function showOwnerWorkspace() {
+      document.getElementById("customerSection").classList.add("hidden");
+      document.getElementById("ownerPinPanel").classList.add("hidden");
+      document.getElementById("ownerSection").classList.remove("hidden");
+      document.getElementById("btnOwnerMode").classList.add("active");
+      document.getElementById("btnCustomerMode").classList.remove("active");
+      goToStep(activeStep);
+      refreshAllUi();
+      fbPullAll();
+    }
+
+    /* EVENT LISTENERS */
+    window.addEventListener("online", () => {
+      updateSyncBadges();
+      flushPendingSyncQueue().then(fbPullAll);
+    });
+    window.addEventListener("offline", updateSyncBadges);
+
+    document.getElementById("btnCustomerMode").addEventListener("click", showCustomerView);
+    document.getElementById("btnOwnerMode").addEventListener("click", showPinView);
+    document.getElementById("cancelPinBtn").addEventListener("click", showCustomerView);
+    document.getElementById("soundTestTopBtn").addEventListener("click", startRing);
+    document.getElementById("ownerTestAlertBtn").addEventListener("click", startRing);
+    document.getElementById("globalAckRingBtn").addEventListener("click", stopRing);
+    document.getElementById("ownerLockBtn").addEventListener("click", showPinView);
+
+    document.getElementById("unlockOwnerBtn").addEventListener("click", () => {
+      if (document.getElementById("pinInput").value.trim() === db.pin) {
+        showOwnerWorkspace();
+      } else {
+        document.getElementById("pinErrorMsg").textContent = "Incorrect PIN. Please try again.";
+      }
+    });
+
+    document.getElementById("prevStepBtn").addEventListener("click", () => goToStep(activeStep - 1));
+    document.getElementById("nextStepBtn").addEventListener("click", () => goToStep(activeStep + 1));
+
+    document.getElementById("custCategoryFilter").addEventListener("change", renderCustomerCatalog);
+    document.getElementById("orderQty").addEventListener("input", renderCustomerCatalog);
+
+    document.getElementById("posCustName").addEventListener("input", renderPosSection);
+    document.getElementById("posCustPhone").addEventListener("input", renderPosSection);
+    document.getElementById("posPayMode").addEventListener("change", renderPosSection);
+    document.getElementById("posDiscountInput").addEventListener("input", renderPosSection);
+    document.getElementById("posDeliveryChargeInput").addEventListener("input", renderPosSection);
+
+    document.getElementById("generateBillAndPrintBtn").addEventListener("click", generateBillAndPrint);
+    document.getElementById("printA4InvoiceBtn").addEventListener("click", () => {
+      if (!posCart.length) { alert("Please add items to bill first."); return; }
+      renderPosSection();
+      triggerPrint("print-target-a4-invoice");
+    });
+    document.getElementById("printSmallReceiptBtn").addEventListener("click", () => {
+      if (!posCart.length) { alert("Please add items to bill first."); return; }
+      renderPosSection();
+      triggerPrint("print-target-receipt");
+    });
+    document.getElementById("clearPosCartBtn").addEventListener("click", () => {
+      posCart = [];
+      document.getElementById("posCustName").value = "";
+      document.getElementById("posCustPhone").value = "";
+      document.getElementById("posDiscountInput").value = "0";
+      document.getElementById("posDeliveryChargeInput").value = "0";
+      renderPosSection();
+    });
+
+    document.getElementById("onlineFilterSelect").addEventListener("change", renderOnlineOrders);
+    document.getElementById("custTrackBtn").addEventListener("click", renderCustomerTracker);
+    document.getElementById("custTrackLatestBtn").addEventListener("click", () => {
+      document.getElementById("custTrackInput").value = "";
+      renderCustomerTracker();
+    });
+
+    document.getElementById("startLiveRiderGpsBtn").addEventListener("click", startLiveRiderGps);
+    document.getElementById("stopLiveRiderGpsBtn").addEventListener("click", stopLiveRiderGps);
+    document.getElementById("refreshOwnerMapBtn").addEventListener("click", initOrUpdateOwnerMap);
+
+    document.getElementById("fillItemSamplePhotoBtn").addEventListener("click", () => {
+      const nm = document.getElementById("newProdName").value.trim() || "Product";
+      document.getElementById("newProdPhotoUrl").value = makeItemSamplePhoto(nm);
+    });
+
+    document.getElementById("newProdPhotoFile").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("newProdPhotoUrl").value = String(reader.result || "");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("addCatalogItemBtn").addEventListener("click", async () => {
+      const category = normalizeCategory(document.getElementById("newCatType").value);
+      const name = document.getElementById("newProdName").value.trim();
+      const price = Number(document.getElementById("newProdPrice").value);
+      const description = document.getElementById("newProdDesc").value.trim();
+      const customPhoto = document.getElementById("newProdPhotoUrl").value.trim();
+
+      if (!name || Number.isNaN(price) || price < 0) {
+        alert("Please enter a valid product name and price.");
+        return;
+      }
+
+      db.catalog.push({
+        id: "cat_" + Date.now(),
+        category,
+        name,
+        price,
+        description,
+        outOfStock: false,
+        photo: customPhoto || makeItemSamplePhoto(name)
+      });
+
+      document.getElementById("newProdName").value = "";
+      document.getElementById("newProdPrice").value = "";
+      document.getElementById("newProdDesc").value = "";
+      document.getElementById("newProdPhotoUrl").value = "";
+      document.getElementById("newProdPhotoFile").value = "";
+
+      saveState();
+      refreshAllUi();
+      await fbPut("catalog", db.catalog);
+    });
+
+    document.getElementById("editProdPhotoFile").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("editProdPhotoUrl").value = String(reader.result || "");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("cancelEditProductBtn").addEventListener("click", () => {
+      document.getElementById("editProductBox").classList.add("hidden");
+    });
+
+    document.getElementById("saveEditedProductBtn").addEventListener("click", async () => {
+      const id = document.getElementById("editProdId").value;
+      const idx = db.catalog.findIndex(x => x.id === id);
+      if (idx === -1) return;
+
+      const name = document.getElementById("editProdName").value.trim();
+      const price = Number(document.getElementById("editProdPrice").value);
+      const category = normalizeCategory(document.getElementById("editProdCat").value);
+      const description = document.getElementById("editProdDesc").value.trim();
+      const photo = document.getElementById("editProdPhotoUrl").value.trim();
+
+      if (!name || Number.isNaN(price) || price < 0) {
+        alert("Valid name and price required.");
+        return;
+      }
+
+      db.catalog[idx] = {
+        ...db.catalog[idx],
+        name,
+        price,
+        category,
+        description,
+        photo: photo || db.catalog[idx].photo || makeItemSamplePhoto(name)
+      };
+
+      document.getElementById("editProductBox").classList.add("hidden");
+      saveState();
+      refreshAllUi();
+      await fbPut("catalog", db.catalog);
+    });
+
+    document.getElementById("exportInvoicesJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(db.storeBills, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "shop-tk-invoices.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("exportInvoicesCsvBtn").addEventListener("click", () => {
+      const header = ["InvoiceNo", "OrderID", "Source", "Customer", "Phone", "DateTime", "PaymentMode", "PaymentStatus", "Subtotal", "Discount", "Delivery", "GST", "Total"];
+      const lines = [header.join(",")];
+      db.storeBills.forEach(b => {
+        const row = [
+          b.billNo || "",
+          b.orderId || "",
+          b.source || "",
+          `"${(b.customerName || "").replace(/"/g, '""')}"`,
+          b.phone || "",
+          `"${(b.timeText || "").replace(/"/g, '""')}"`,
+          b.paymentMode || "",
+          b.paymentStatus || "",
+          Number(b.subtotal || 0).toFixed(2),
+          Number(b.discount || 0).toFixed(2),
+          Number(b.delivery || 0).toFixed(2),
+          Number(b.gstTotal || 0).toFixed(2),
+          Number(b.total || 0).toFixed(2)
+        ];
+        lines.push(row.join(","));
+      });
+      const blob = new Blob([lines.join("
+")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "shop-tk-invoices.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("saveAllConfigBtn").addEventListener("click", async () => {
+      db.shopName = document.getElementById("cfgShopName").value.trim() || "Shop Tk";
+      db.shopAddress = document.getElementById("cfgShopAddress").value.trim();
+      db.gstNumber = document.getElementById("cfgGstNumber").value.trim();
+      db.cctvGst = Number(document.getElementById("cfgCctvGst").value) || 0;
+      db.fastFoodGst = Number(document.getElementById("cfgFastFoodGst").value) || 0;
+      db.otherGst = Number(document.getElementById("cfgOtherGst").value) || 0;
+      db.shopPhone = document.getElementById("cfgShopPhone").value.trim();
+      db.shopUpi = document.getElementById("cfgShopUpi").value.trim();
+      db.fbUrl = cleanUrl(document.getElementById("cfgFirebaseUrl").value);
+      db.paperSize = document.getElementById("cfgPaperSize").value === "58mm" ? "58mm" : "80mm";
+      db.printerConn = document.getElementById("cfgPrinterConn").value;
+      db.printerBridgeUrl = document.getElementById("cfgPrinterBridgeUrl").value.trim();
+
+      saveState();
+      refreshAllUi();
+      await flushPendingSyncQueue();
+      const ok = await fbPut("config", {
+        shopName: db.shopName,
+        shopAddress: db.shopAddress,
+        gstNumber: db.gstNumber,
+        cctvGst: db.cctvGst,
+        fastFoodGst: db.fastFoodGst,
+        otherGst: db.otherGst,
+        shopPhone: db.shopPhone,
+        shopUpi: db.shopUpi
+      });
+      document.getElementById("cfgSaveFeedback").textContent = ok
+        ? "Saved settings & synced with Firebase!"
+        : "Saved locally. Synced when connection or Firebase URL is active.";
+    });
+
+    document.getElementById("testThermalPrintBtn").addEventListener("click", async () => {
+      populateReceiptAndInvoiceDom({
+        billNo: "TEST-001",
+        orderId: "Printer Test",
+        timeText: new Date().toLocaleString([], { dateStyle: "short", timeStyle: "short" }),
+        customerName: "Test Customer",
+        phone: db.shopPhone || "—",
+        paymentMode: "Cash",
+        paymentStatus: "Paid",
+        items: [{ name: "Sample Thermal Line", category: "Fast Food", price: 100, gstRate: db.fastFoodGst, qty: 1 }],
+        discount: 0,
+        delivery: 0
+      });
+      await sendToConfiguredThermalPrinter({
+        paperSize: db.paperSize,
+        billNo: "TEST-001",
+        total: 100 + (100 * (Number(db.fastFoodGst) || 0)) / 100
+      });
+    });
+
+    document.getElementById("connectDirectPrinterBtn").addEventListener("click", async () => {
+      const mode = db.printerConn;
+      const bridge = db.printerBridgeUrl.trim();
+      if ((mode === "LAN" || mode === "Browser / Print Bridge") && bridge) {
+        try {
+          const r = await fetch(bridge, { method: "GET" });
+          document.getElementById("cfgSaveFeedback").textContent = r.ok
+            ? `Print bridge reachable at ${bridge} (${db.paperSize}).`
+            : `Bridge responded with status ${r.status}; browser print fallback active.`;
+          return;
+        } catch (e) {
+          document.getElementById("cfgSaveFeedback").textContent =
+            `Could not reach ${bridge} directly from browser; standard print dialog fallback is ready.`;
+          return;
+        }
+      }
+      document.getElementById("cfgSaveFeedback").textContent =
+        `Selected "${mode}" (${db.paperSize}). Browser print & local print bridge fallback are active.`;
+    });
+
+    document.getElementById("changePinBtn").addEventListener("click", () => {
+      const cur = document.getElementById("curPinChange").value.trim();
+      const nw = document.getElementById("newPinChange").value.trim();
+      const conf = document.getElementById("confirmPinChange").value.trim();
+      const fb = document.getElementById("pinChangeFeedback");
+
+      if (cur !== db.pin) {
+        fb.style.color = "var(--err)";
+        fb.textContent = "Current PIN is incorrect.";
+        return;
+      }
+      if (nw.length < 4) {
+        fb.style.color = "var(--err)";
+        fb.textContent = "New PIN must be at least 4 characters.";
+        return;
+      }
+      if (nw !== conf) {
+        fb.style.color = "var(--err)";
+        fb.textContent = "New PIN and confirmation do not match.";
+        return;
+      }
+
+      db.pin = nw;
+      saveState();
+      document.getElementById("curPinChange").value = "";
+      document.getElementById("newPinChange").value = "";
+      document.getElementById("confirmPinChange").value = "";
+      fb.style.color = "var(--ok)";
+      fb.textContent = "Owner PIN updated successfully.";
+    });
+
+    document.getElementById("copyCustomerUrlBtn").addEventListener("click", () => {
+      navigator.clipboard?.writeText(document.getElementById("shareCustomerLinkBox").value);
+      alert("Customer ordering link copied!");
+    });
+
+    document.getElementById("orderGetGpsBtn").addEventListener("click", () => {
+      const fb = document.getElementById("custGpsFeedback");
+      if (!navigator.geolocation) {
+        fb.textContent = "Geolocation not supported; enter address or map link manually.";
+        return;
+      }
+      fb.textContent = "Detecting GPS coordinates...";
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const lat = Number(pos.coords.latitude.toFixed(6));
+          const lng = Number(pos.coords.longitude.toFixed(6));
+          currentRiderCoords = { lat, lng };
+          document.getElementById("orderGpsLink").value = `https://www.google.com/maps?q=${lat},${lng}`;
+          document.getElementById("orderManualCoords").value = `${lat}, ${lng}`;
+          fb.textContent = `GPS captured (${lat}, ${lng}).`;
+          initOrUpdateCustomerMap({
+            customerCoords: { lat, lng },
+            address: document.getElementById("orderCustAddress").value || "Customer GPS Pin",
+            status: "Draft"
+          });
+        },
+        err => {
+          fb.textContent = err.code === 1
+            ? "Location permission denied. Please enter address or map link manually."
+            : "Could not lock GPS signal. Please enter address or map link manually.";
+        },
+        { enableHighAccuracy: true, timeout: 12000 }
+      );
+    });
+
+    document.getElementById("orderClearGpsBtn").addEventListener("click", () => {
+      document.getElementById("orderGpsLink").value = "";
+      document.getElementById("orderManualCoords").value = "";
+      document.getElementById("custGpsFeedback").textContent = "GPS cleared. Manual address can be used.";
+    });
+
+    document.getElementById("submitCustomerOrderBtn").addEventListener("click", async () => {
+      const msgEl = document.getElementById("orderConfirmMsg");
+      const chosen = db.catalog.find(x => x.id === selectedCatalogId && !x.outOfStock);
+      if (!chosen) {
+        msgEl.textContent = "Please select an available item from the catalog.";
+        return;
+      }
+      const customerName = document.getElementById("orderCustName").value.trim();
+      const phone = document.getElementById("orderCustPhone").value.trim();
+      const qty = Math.max(1, Number(document.getElementById("orderQty").value) || 1);
+      const fulfillmentType = document.getElementById("orderFulfillmentType").value;
+      const paymentMode = document.getElementById("orderPaymentMode").value;
+      const address = document.getElementById("orderCustAddress").value.trim();
+      let locationLink = document.getElementById("orderGpsLink").value.trim();
+      const manualCoords = document.getElementById("orderManualCoords").value.trim();
+
+      let customerCoords = null;
+      if (manualCoords) {
+        const parts = manualCoords.split(",").map(s => parseFloat(s.trim()));
+        if (parts.length === 2 && !Number.isNaN(parts[0]) && !Number.isNaN(parts[1])) {
+          customerCoords = { lat: parts[0], lng: parts[1] };
+          if (!locationLink) locationLink = `https://www.google.com/maps?q=${parts[0]},${parts[1]}`;
+        }
+      }
+
+      if (!customerName || !phone || !address) {
+        msgEl.textContent = "Please fill Name, Phone Number, and Address.";
+        return;
+      }
+
+      const cat = normalizeCategory(chosen.category);
+      const rate = getGstRateForCategory(cat);
+      const unitPrice = Number(chosen.price) || 0;
+      const items = [{ id: chosen.id, name: chosen.name, category: cat, price: unitPrice, gstRate: rate, qty }];
+      const totals = computeBillTotals(items, 0, 0);
+
+      const nowMs = Date.now();
+      const orderId = "ord_" + nowMs;
+      const newOrd = {
+        id: orderId,
+        source: "Online",
+        itemId: chosen.id,
+        category: cat,
+        itemName: chosen.name,
+        qty,
+        price: unitPrice,
+        gstRate: rate,
+        gstAmount: totals.gstTotal,
+        total: totals.grandTotal,
+        fulfillmentType,
+        paymentMode,
+        paymentStatus: "Unpaid",
+        status: "Pending",
+        prepMins: "",
+        reachMins: "",
+        customerName,
+        phone,
+        address,
+        locationLink,
+        customerCoords,
+        createdAt: nowMs,
+        timeText: new Date(nowMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      };
+
+      if (!customerCoords && locationLink) {
+        const parsed = parseCoordsFromOrder(newOrd);
+        if (parsed) newOrd.customerCoords = parsed;
+      }
+
+      db.onlineOrders.unshift(newOrd);
+      knownOrderIds.add(orderId);
+      saveState();
+      refreshAllUi();
+      startRing();
+      await fbPut(`onlineOrders/${orderId}`, newOrd);
+      await ensureAutomaticOrderBillAndThermalPrint(newOrd);
+
+      msgEl.textContent = `Order placed! ID: ${orderId} • Invoice: ${newOrd.invoiceNo || "Generated"} • Total: ₹${totals.grandTotal.toFixed(2)} (${newOrd.paymentStatus})`;
+      document.getElementById("orderCustName").value = "";
+      document.getElementById("orderCustPhone").value = "";
+      document.getElementById("orderCustAddress").value = "";
+      document.getElementById("orderGpsLink").value = "";
+      document.getElementById("orderManualCoords").value = "";
+      document.getElementById("orderQty").value = "1";
+    });
+
+    // Run syntax & smoke check helper on load
+    refreshAllUi();
+    fbPullAll();
+    setInterval(fbPullAll, 6000);
+  </script>
+</body>
+</html>
